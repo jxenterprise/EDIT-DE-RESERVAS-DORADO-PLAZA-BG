@@ -30,3 +30,19 @@
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) { meta.setAttribute('content', tema === 'oscuro' ? '#16120C' : '#FBF8F1'); }
 })();
+
+/* =====================================================================
+ *  CRÉDITO DE JX (v2.1) — el brillo y el maletín del pie se pausan los dos a la vez
+ *  mientras el crédito no está en pantalla (para no gastar batería).
+ *  Va aquí porque tema.js es el JavaScript propio que cargan TODAS las páginas
+ *  (index.html y admin/index.html). Sin esto la animación funciona igual (es solo CSS).
+ *  Depende de: .footer-dev en el pie y .footer-dev--pausa en css/estilos.css (sección 12).
+ * ===================================================================== */
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var credito = document.querySelector('.footer-dev');
+  if (!credito || !window.IntersectionObserver) { return; }
+  new IntersectionObserver(function (e) {
+    credito.classList[e[e.length - 1].isIntersecting ? 'remove' : 'add']('footer-dev--pausa');
+  }).observe(credito);
+});

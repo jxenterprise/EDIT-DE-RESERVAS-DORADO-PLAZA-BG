@@ -6,7 +6,7 @@ Subes el Excel de llegadas que descargas de la extranet y el editador lo limpia,
 
 🔗 **Ábrelo aquí:** <https://editador-reservas-doradoplaza-bg.pages.dev>
 
-🏷️ **Versión actual: v2.0** · 23 nov 2026, 12:11 p. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
+🏷️ **Versión actual: v2.1** · 2 dic 2026, 5:51 p. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
 
 | Antes (a mano) | Con el editador |
 |---|---|
@@ -199,6 +199,7 @@ Al tocarlo se abre **Mi cuenta**: **Guardar ahora**, **Cambiar mi contraseña** 
 - La página les pide a los buscadores que **no la indexen, no la guarden y no muestren nada de ella**. Por eso **no hay `robots.txt`** (Google necesita leer la página para ver esa orden). Tampoco tiene descripción, vista previa para redes, `sitemap` ni nada de SEO, y no les cuenta a otros sitios de dónde vienes (`referrer: no-referrer`).
 - Cualquier persona **con el enlace** ve solo la pantalla **Entrar**: sin usuario no ve ningún listado. Después de 5 contraseñas malas seguidas, ese usuario espera 15 minutos.
 - El enlace a la extranet (v1.22; desde v1.25 debajo de «Entrar» y de «Sube el Excel») se abre **en otra pestaña** y **no le dice a la extranet de dónde vienes** (`noopener noreferrer`). Allá entras con tu usuario de la extranet, como siempre: el editador no ve ni guarda nada de eso.
+- El crédito del pie (v2.1) es un enlace a la web de JX Enterprise (`https://jx-enterprise.pages.dev/`): se abre **en otra pestaña** y tampoco le dice de dónde vienes. No hay analítica: nadie cuenta esos clics.
 - Es una herramienta de apoyo: antes de imprimir, revisa que la lista coincida con la extranet.
 
 ## 9. Solución de problemas
@@ -256,7 +257,7 @@ EDIT-DE-RESERVAS-DORADO-PLAZA-BG/
     │   ├── hoja.js                 ← dibuja la hoja y escribe el PDF (textos y medidas al inicio)
     │   ├── logo-vector.js          ← el logo de la hoja en vectores (generado)
     │   ├── app.js                  ← lo que se mueve en pantalla
-    │   ├── tema.js                 ← pone el modo noche antes de pintar
+    │   ├── tema.js                 ← pone el modo noche antes de pintar (y, v2.1, pausa el crédito del pie cuando no se ve)
     │   └── cargador-dorado.min.js (+ .js legible)    ← pantalla de carga «Trazo de oro»
     └── img/
         ├── logo-dorado-plaza-recepcion-bocagrande.webp
@@ -337,6 +338,7 @@ En la página, debajo del logo, se ve **solo el número de la versión** con «v
 
 | Versión | Fecha y hora | Qué cambió |
 |---|---|---|
+| **v2.1** | 2 dic 2026, 5:51 p. m. | **Crédito del pie con enlace, maletín y brillo** (pedido de JX), en el editador y en `/admin`: «Diseño y desarrollo: **JX Enterprise** 💼». «JX Enterprise» y el maletín abren la web de JX en otra pestaña; un brillo los cruza de ida y de vuelta cada 10 segundos (4 con el mouse o el teclado) y **solo el maletín se mece**. Con «reducir movimiento» queda quieto, y se pausa cuando el pie no está en pantalla. La hoja impresa sigue sin crédito. |
 | **v2.0** | 23 nov 2026, 12:11 p. m. | JX: «quiero que sean botones mejor, así se ve solo algo escrito y ya, muy básico… no dejar ninguno así». **Todo lo que se toca es un botón** (ya no texto subrayado): «Cerrar», «Salir de este equipo» e «Ir a Administración» en **Mi cuenta** (en el editador y en `/admin`), los botones de cada usuario en `/admin`, «Volver a lo del Excel» y «Quitar de la hoja» al corregir, «Usar DD/MM/AAAA» y «Corregir las sugeridas» en los avisos, «Agregarla a mano», «Devolver a la hoja», «Borrar» y «Borrar todo el historial», y «Volver al editador». Lo que borra o saca de la cuenta va en rojo. Se acomodan en todas las pantallas (en celular angosto, uno por renglón). Solo el enlace a la extranet sigue siendo enlace (abre otra página). **La sesión ya no se cierra al cerrar la pestaña, el navegador o apagar el PC: solo a las 2 horas sin usar** (con «¿Sigues ahí?» 1 minuto antes); en un PC compartido, «Salir de este equipo» al terminar el turno. JX dejó el proyecto **en pausa en esta versión** hasta que avise algo nuevo. |
 | **v1.27** | 23 nov 2026, 8:27 a. m. | JX: «si Daniel cambió el tema también me apareció a mí y no debería… cada quien con un tema personal», «un sonido de hecho o de listo después de imprimir… en Más ajustes para activarlo y desactivarlo» y «los historiales tienen un desplegable… quiero que también lo tengan los usuarios». **El tema es de cada cuenta** (se guarda en la nube y te sigue a cualquier equipo; en la puerta «Entrar», automático). **Sonido al imprimir** «impresora + campanita» (el n.º 8 que escogió JX en la prueba): **viene prendido** y cada uno lo apaga en **Más ajustes** solo para su cuenta. En `/admin` **cada usuario se despliega** (cerrado: nombre y chips; abierto: sus botones). La casilla «Llegó» y «Ahorrar papel» siguen siendo del administrador para todos. |
 | **v1.26** | 23 nov 2026, 6:45 a. m. | JX: «ya no quiero media hora… mejor 2 horas». **La sesión se cierra sola a las 2 horas sin usar la página** (antes 30 minutos), en el editador, en `/admin` y en la nube. «¿Sigues ahí?» sigue saliendo 1 minuto antes. Al cerrar la pestaña se sigue cerrando igual. |
@@ -367,7 +369,7 @@ En la página, debajo del logo, se ve **solo el número de la versión** con «v
 | **v1.1** | 17 nov 2026, 2:33 p. m. | Revisión de errores y responsive (prioridad PC; también Android e iPhone): «Más ajustes» ya no mueve los botones, el «notch» del iPhone acostado, Guardar/Cancelar siempre visibles en pantallas bajitas, barra más delgada con el celular acostado y fondo sin tirones al hacer scroll. |
 | **v1.0** | 17 nov 2026, 2:12 p. m. | Primera versión: del Excel de la extranet a la hoja «LISTADO DE RESERVAS», con corrección, novedades, PDF, impresión, historial y modo noche. |
 
-Cada cambio que se publica sube la versión (v1.23, v1.24…) y se anota aquí.
+Cada cambio que se publica sube la versión (v2.2, v2.3…) y se anota aquí.
 
 ## 13. Fuentes, licencias y propiedad
 

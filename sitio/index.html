@@ -69,7 +69,7 @@
     <!-- VERSIÓN (zona editable): se cambia en CADA versión que se publica. En la web va SOLO el número
          con «v» minúscula (pedido de JX, v1.4 y v1.6; en v1.5 fue «V»): la fecha y la hora de cada versión se anotan en CLAUDE.md («Historial») y en
          README.md («Versiones»). -->
-    <p class="encabezado__version"><span class="solo-lector">Versión </span><span class="encabezado__version-num">v2.0</span></p>
+    <p class="encabezado__version"><span class="solo-lector">Versión </span><span class="encabezado__version-num">v2.1</span></p>
     <!-- TÍTULO (zona editable; v1.23–v1.24, JX: «Editador De Reservas De La Extranet», con Mayúscula Inicial en cada palabra, tal cual).
          JX (v1.24): «lo único era cambiar el H1 o el título». El enlace a la extranet NO va aquí arriba: v1.25 → debajo de la tarjeta de «Entrar» y de los pasos de «Sube el Excel».
          La pestaña del navegador, la pantalla de carga y los datos del PDF siguen con el nombre corto «Editador de reservas DP». -->
@@ -275,8 +275,9 @@
 
   <!-- ===========================================================
        PIE
-       Qué es: nota de privacidad + crédito de JX Enterprise (formato exacto
-       de JX). La hoja impresa NO lleva el crédito.
+       Qué es: nota de privacidad + crédito de JX Enterprise. La hoja impresa NO lleva el crédito.
+       CRÉDITO (v2.1, pedido de JX): «JX Enterprise» y el maletín son UN enlace a la web de JX (otra pestaña);
+       un brillo los cruza y SOLO el maletín se mece. Está IGUAL en admin/index.html: si cambia aquí, cambiar allá.
        v1.24 (JX: «eso de descargar Excel déjalo donde estaba… lo único era cambiar el H1»):
        arriba iba el enlace a la extranet; v1.25 (JX: «colócalo más arriba… abajo del div blanco, pero no tan
        pegado… que no esté tan abajo cerca de “Herramienta interna”»): ya NO va en el pie: está debajo de la tarjeta
@@ -284,7 +285,7 @@
        La Extranet» tampoco va aquí: es el título (h1).
        La nota de privacidad (#pie-privacidad) es la de siempre (hasta v1.21 y desde v1.23).
        Depende de: .pie y .footer-dev en
-       estilos.css; #pie-privacidad lo escribe app.js (pintarNube)
+       estilos.css; la pausa del crédito fuera de pantalla, en js/tema.js; #pie-privacidad lo escribe app.js (pintarNube)
        =========================================================== -->
   <footer class="pie">
     <!-- ENLACE A LA EXTRANET (zona editable): la dirección va en href y el texto que se ve, después del ícono. -->
@@ -292,8 +293,7 @@
     <p class="pie__nota">Antes de imprimir, revisa que la lista coincida con la extranet.</p>
     <p class="footer-dev">
       <span class="footer-dev-txt">Diseño y desarrollo:</span>
-      <span class="footer-dev-jx">JX</span>
-      <span class="footer-dev-co">Enterprise</span>
+      <a class="footer-dev-enlace" href="https://jx-enterprise.pages.dev/" target="_blank" rel="noopener noreferrer" title="Visita la web de JX Enterprise"><span class="footer-dev-nombre">JX Enterprise</span><span class="footer-dev-maletin" aria-hidden="true"></span><span class="solo-lector"> (se abre en otra pestaña)</span></a>
     </p>
   </footer>
 

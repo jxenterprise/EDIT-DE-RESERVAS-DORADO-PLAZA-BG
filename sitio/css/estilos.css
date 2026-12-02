@@ -496,8 +496,25 @@ html.hay-hoja .soltar__sub, html.hay-hoja .soltar__nota, html.hay-hoja .pasos { 
   vertical-align: -0.2em; color: var(--bronce);                 /* el svg es block en «2. Base»: aquí va en la línea */
 }
 @media (hover: hover) { .extranet__enlace:hover { text-decoration-thickness: 2px; } }
-/* Crédito con el formato EXACTO de JX (no cambiar clases ni tipografía) */
+/* CRÉDITO DE JX ENTERPRISE (v2.1, pedido de JX)
+   Qué es: «Diseño y desarrollo:» (texto) + enlace «JX Enterprise» + maletín. El dorado JX (#E8C86A → #C9A84C) es FIJO:
+   es el sello de JX y no sale de las variables del tema. Un brillo cruza las letras y el maletín, y SOLO el maletín se mece.
+   Depende de: el crédito en index.html y admin/index.html; js/tema.js (pone .footer-dev--pausa fuera de pantalla).
+   Cómo va el ciclo (--jx-ciclo: 10 s; 4 s con el mouse o el teclado). Todo está en %, por eso no pierde la sincronía:
+     0–19 %   ida: el brillo entra por la derecha, pasa por el centro del maletín al 5 % (0,5 s) y sale por la izquierda
+     50–69 %  vuelta: entra por la izquierda, llega al centro del maletín al 64 % (6,4 s) y sale por la derecha
+   Las letras y el maletín pintan LA MISMA franja (mismo ancho y velocidad): se ve una sola, continua.
+   Si cambia la letra, el tamaño o el texto: medir otra vez --jx-letras (ancho de «JX Enterprise») y --jx-entrada. */
 .footer-dev {
+  --jx-ciclo: 10s;
+  --jx-luz: 1.05;                                        /* cuánto se aclara el maletín al pasarle el brillo */
+  --jx-franja: 3em;                                      /* ancho de la franja de luz */
+  --jx-letras: 8.9em;                                    /* ancho de «JX Enterprise» con su espaciado */
+  --jx-hueco: .38em;                                     /* espacio antes del maletín (se suma al de la última letra) */
+  --jx-icono: .9em;                                      /* ancho del maletín */
+  --jx-entrada: 3.95em;                                   /* del centro del maletín al punto (a la derecha) donde entra el brillo */
+  --jx-destello: 250, 218, 112;                          /* pie claro → dorado muy claro (el blanco borraría las letras) */
+  --jx-resplandor: rgba(168, 123, 63, .55);             /* un poco más oscuro que el fondo: sostiene la letra mientras pasa el brillo */
   width: 100%;
   text-align: center;
   font-weight: 800;
@@ -505,12 +522,69 @@ html.hay-hoja .soltar__sub, html.hay-hoja .soltar__nota, html.hay-hoja .pasos { 
   font-size: .62rem;
   margin-top: 14px;
 }
-.footer-dev-jx,
-.footer-dev-co {
-  background: linear-gradient(180deg, #E8C86A, #C9A84C);
+html[data-tema="oscuro"] .footer-dev { --jx-destello: 255, 255, 255; --jx-resplandor: rgba(232, 200, 106, .5); --jx-luz: 1.12; }   /* pie oscuro → blanco */
+.footer-dev-enlace {
+  padding: 7px 4px; margin: 0 -4px;                      /* más fácil de tocar, sin mover nada */
+  white-space: nowrap;                                   /* «JX Enterprise» y el maletín nunca se separan */
+  text-decoration: none; border-radius: 6px;
+}
+.footer-dev-enlace:focus-visible { outline: 2px solid var(--bronce); outline-offset: 0; }
+.footer-dev-nombre,
+.footer-dev-maletin::before {                            /* arriba, la franja de luz (en reposo, por fuera); debajo, el dorado JX */
+  background-image:
+    linear-gradient(110deg, rgba(var(--jx-destello), 0) 22%, rgba(var(--jx-destello), 1) 50%, rgba(var(--jx-destello), 0) 78%),
+    linear-gradient(180deg, #E8C86A, #C9A84C);
+  background-repeat: no-repeat;
+  background-size: var(--jx-franja) 100%, 100% 100%;
+  background-position: calc(0px - var(--jx-franja)) 0, 0 0;
+}
+.footer-dev-nombre {
+  display: inline-block;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+.footer-dev-maletin {                                    /* este se mece (desde el asa) y resplandece; el dibujo va en ::before */
+  display: inline-block; width: var(--jx-icono); height: .76em; margin-left: var(--jx-hueco);
+  vertical-align: -.1em; transform-origin: 50% 0;
+}
+.footer-dev-maletin::before {
+  --jx-maletin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 17'%3E%3Cpath fill-rule='evenodd' d='M6 4V2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v3.400l-7.500 1.600V9.500h-5V11L0 9.400V6a2 2 0 0 1 2-2zM8 4h4V2H8zM0 11.200l7.500 1.600V14h5v-1.200l7.500-1.600V15a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");
+  content: ""; display: block; width: 100%; height: 100%;
+  -webkit-mask: var(--jx-maletin) center / 100% 100% no-repeat;
+  mask: var(--jx-maletin) center / 100% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {         /* con «reducir movimiento» no se anima nada: queda quieto en su dorado */
+  .footer-dev-nombre { animation: jx-brillo-letras var(--jx-ciclo) linear infinite; }
+  .footer-dev-maletin { animation: jx-mecer var(--jx-ciclo) ease-in-out infinite; }
+  .footer-dev-maletin::before { animation: jx-brillo-maletin var(--jx-ciclo) linear infinite; }
+  .footer-dev-enlace:focus-visible { --jx-ciclo: 4s; }
+  .footer-dev--pausa .footer-dev-nombre, .footer-dev--pausa .footer-dev-maletin,
+  .footer-dev--pausa .footer-dev-maletin::before { animation-play-state: paused; }
+}
+@media (hover: hover) { .footer-dev-enlace:hover { --jx-ciclo: 4s; } }
+/* a la derecha: --jx-entrada más allá del centro del maletín · a la izquierda: toda la franja por fuera de la «J» */
+@keyframes jx-brillo-letras {
+  0%, 69%, 100% { background-position: calc(100% + var(--jx-franja) / 2 + var(--jx-hueco) + var(--jx-icono) / 2 + var(--jx-entrada)) 0, 0 0; }
+  19%, 50% { background-position: calc(0px - var(--jx-franja)) 0, 0 0; }
+  0%, 4%, 20%, 49%, 65%, 100% { filter: drop-shadow(0 0 0 rgba(201, 168, 76, 0)); }
+  8%, 16%, 53%, 61% { filter: drop-shadow(0 0 3px var(--jx-resplandor)); }
+}
+@keyframes jx-brillo-maletin {
+  0%, 69%, 100% { background-position: calc(var(--jx-icono) / 2 + var(--jx-entrada) - var(--jx-franja) / 2) 0, 0 0; }
+  19%, 50% { background-position: calc(0px - var(--jx-franja) - var(--jx-letras) - var(--jx-hueco)) 0, 0 0; }
+}
+/* péndulo: 18° hacia donde va el brillo, 7° de rebote y un último vaivén (giro positivo = la base va a la izquierda) */
+@keyframes jx-mecer {
+  0%, 3.2%, 11.2%, 62.2%, 70.2%, 100% { transform: rotate(0deg); }
+  5% { transform: rotate(18deg); }
+  7.6% { transform: rotate(-7deg); }
+  9.6% { transform: rotate(2deg); }
+  64% { transform: rotate(-18deg); }
+  66.6% { transform: rotate(7deg); }
+  68.6% { transform: rotate(-2deg); }
+  0%, 3.2%, 7.6%, 61.4%, 66.6%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(201, 168, 76, 0)); }
+  5%, 64% { filter: brightness(var(--jx-luz)) drop-shadow(0 0 3px var(--jx-resplandor)); }
 }
 .footer-dev-txt { color: #111; }                       /* pie claro → negro */
 html[data-tema="oscuro"] .footer-dev-txt {             /* pie oscuro → plateado */
