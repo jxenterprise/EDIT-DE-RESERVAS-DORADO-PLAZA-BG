@@ -64,7 +64,7 @@
     <img class="encabezado__logo" src="../img/logo-dorado-plaza-recepcion-bocagrande.webp" width="1200" height="878"
          alt="Dorado Plaza · Recepción · Hotel Dorado Plaza · Bocagrande" fetchpriority="high">
     <!-- VERSIÓN (zona editable): la misma que en ../index.html. Solo el número con «v» minúscula. -->
-    <p class="encabezado__version"><span class="solo-lector">Versión </span><span class="encabezado__version-num">v2.1</span></p>
+    <p class="encabezado__version"><span class="solo-lector">Versión </span><span class="encabezado__version-num">v2.2</span></p>
     <h1 class="encabezado__titulo">Administración</h1>
     <p class="encabezado__sub">Editador de reservas DP · solo para el administrador</p>
 
@@ -161,6 +161,31 @@
         <!-- v1.27: cada <li> trae un <details class="usuario"> (cerrado: nombre y chips; abierto: cómo entra y sus botones) -->
         <ul class="usuarios" id="lista-usuarios"></ul>
       </div>
+    </section>
+
+    <!-- ===========================================================
+         HISTORIAL (v2.2, JX: «ese historial solo lo pueda ver yo, solamente en admin, más nadie… ni siquiera
+         la Líder de Recepción»; escogió «Ver, Abrir y Borrar»). Antes estaba abajo en el editador para todos.
+         Los listados (cada Excel que alguien subió) de TODOS, por día («Historial del sábado 19/12/2026»:
+         el más reciente abierto, los demás cerrados) y con el filtro «Ver el historial de» (una persona).
+         Cada uno: «Abrir» (lo pone en pantalla en el editador para reimprimirlo o bajar el PDF) y «Borrar»
+         (con «Deshacer» 10 s). «Borrar todo» al final.
+         Depende de: «Historial» en admin.js; .historial y .dias / .dia en estilos.css; GET / DELETE /api/listados
+         =========================================================== -->
+    <section class="seccion" id="historial" aria-labelledby="historial-titulo" hidden>
+      <h2 class="seccion__titulo" id="historial-titulo">Historial</h2>
+      <div class="actividad-cabeza">
+        <p class="nota" id="historial-nota">Los listados que subió cada persona. Se borran solos a los 30 días.</p>
+        <button type="button" class="boton boton--secundario boton--chico" id="btn-actualizar-historial">Actualizar</button>
+      </div>
+      <label class="campo historial__filtro" for="historial-filtro" id="historial-filtro-caja" hidden>
+        <span class="campo__etiqueta">Ver el historial de</span>
+        <span class="selector"><select id="historial-filtro"><option value="">Todos</option></select></span>
+      </label>
+      <p class="nota" id="historial-vacio" hidden>Todavía no hay listados guardados.</p>
+      <div class="dias" id="lista-historial"></div>
+      <p class="historial__nota" id="historial-borrar-todo" hidden>
+        <button type="button" class="boton boton--secundario boton--chico boton--eliminar" id="btn-borrar-historial">Borrar todo el historial</button></p>
     </section>
 
     <!-- ===========================================================

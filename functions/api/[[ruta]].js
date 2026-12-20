@@ -23,6 +23,8 @@
  *     listado, pero NO maneja usuarios, NO borra y NO cambia los ajustes de la hoja. (v1.21: «Quién hizo qué»
  *     vuelve a ser SOLO del admin: JX movió la Administración a la página aparte /admin, «solo el mío».)
  *     Los nombres van siempre con Mayúscula Inicial («Jaime Valera»).
+ *     (v2.2, JX: «el historial solo lo pueda ver yo… ni siquiera la Líder»: la líder ya NO ve ni corrige
+ *     listados ajenos; el historial de todos está solo en /admin. La líder sigue cambiando su contraseña.)
  *   · v1.20 (JX): CLAVE_INICIAL solo hace falta la primera vez (base sin usuarios) y para el rescate: si ya hay
  *     usuarios y falta, la nube sigue funcionando. «Ver contraseña»: cada contraseña que se pone guarda además
  *     una copia CIFRADA (AES-GCM, columna usuarios.copia; la llave se crea sola en la tabla ajustes) que solo el
@@ -74,7 +76,9 @@ const VUELTAS = 100000;                        // PBKDF2: Cloudflare no acepta m
 const MAX_INTENTOS = 5, ESPERA_INTENTOS = 15 * 60000;
 const MAX_CUERPO = 2000000, MAX_LISTADO = 1500000;
 const ROLES = ['admin', 'lider', 'recepcion'];   // v1.18: «lider» = Líder de Recepción
-const veTodo = (q) => q.rol === 'admin' || q.rol === 'lider';
+// v2.2 (JX: «ese historial solo lo pueda ver yo… ni siquiera la Líder de Recepción»): los listados de TODOS solo los ve
+// el admin. La líder vuelve a ver (y tocar) solo lo suyo, como recepción. (v1.18–v2.1 la líder también veía todo.)
+const veTodo = (q) => q.rol === 'admin';
 
 /* ---------- respuestas ---------- */
 function json(datos, estado, extra) {
@@ -384,7 +388,7 @@ async function leerListados(db, url, quien) {
   await limpiarVencido(db, ahora, false);
   const desde = Math.max(0, +url.searchParams.get('desde') || 0);
   // v1.15: recepción ve solo lo suyo; el admin, todo
-  const suyo = veTodo(quien) ? '' : ' AND usuario_id = ' + (+quien.id || 0);   // v1.18: la líder también ve todo
+  const suyo = veTodo(quien) ? '' : ' AND usuario_id = ' + (+quien.id || 0);   // v2.2: solo el admin ve todo (la líder, lo suyo)
   const consulta = desde
     ? db.prepare('SELECT id, datos, v, t, borrado FROM listados WHERE t > ?1' + suyo + ' ORDER BY t').bind(desde)
     : db.prepare('SELECT id, datos, v, t, borrado FROM listados WHERE borrado = 0' + suyo + ' ORDER BY t');
@@ -408,7 +412,7 @@ async function guardarListado(db, request, quien, id) {
   const base = Math.max(0, Math.floor(+c.base || 0)), ahora = Date.now();
   const fila = await db.prepare('SELECT v, borrado, creado, usuario_id FROM listados WHERE id = ?1').bind(id).first();
   if (fila && fila.borrado) { return error('borrado', 410); }
-  if (fila && !veTodo(quien) && fila.usuario_id !== quien.id) { return error('ajeno', 403); }   // v1.15: solo el dueño (o el admin / la líder, v1.18)
+  if (fila && !veTodo(quien) && fila.usuario_id !== quien.id) { return error('ajeno', 403); }   // v1.15: solo el dueño o el admin (v2.2: la líder ya no)
   if (!fila && base > 0) { return error('borrado', 410); }                       // ya se borró (o se venció a los 30 días)
   if (fila && fila.v !== base) {                                                  // otro equipo lo cambió: que lo mezcle y vuelva a mandar
     const actual = await db.prepare('SELECT id, datos, v, t FROM listados WHERE id = ?1').bind(id).first();

@@ -25,6 +25,7 @@
  *   · «actual»: el listado que está en pantalla.
  *   · Se guardan hasta 30 listados en este equipo (historial). Con la nube
  *     activa (v1.3) el historial es de todos y dura 30 días (módulo 13).
+ *     v2.2 (JX): el historial ya NO se ve en el editador (para nadie): solo en /admin.
  * ===================================================================== */
 (function (window, document) {
   'use strict';
@@ -124,7 +125,7 @@
    * 4) ESTADO
    * ================================================================ */
   var MAX_HISTORIAL = 30;                                  // sin nube; con la nube: lo de 30 días (máx. 90 listados)
-  function maxHistorial() { return nubeActiva() ? (veTodo() ? 200 : 90) : MAX_HISTORIAL; }   // v1.15: el admin (y la líder, v1.18) ven los de todos
+  function maxHistorial() { return nubeActiva() ? (esAdmin() ? 200 : 90) : MAX_HISTORIAL; }   // v1.15: el admin ve los de todos (v2.2: la líder ya no)
   // La casilla «Llegó» viene APAGADA: así la hoja sale igual a la que usa Recepción; se prende en «Más ajustes».
   // «apretar» viene PRENDIDO: con 19 a 22 reservas la letra se aprieta un poco y la hoja cabe en una sola página.
   // v1.27: «sonido» (al imprimir) viene PRENDIDO; el tema y el sonido son de cada cuenta (con la nube se traen al entrar)
@@ -347,7 +348,6 @@
       listados = listados.filter(function (x) { return x.id !== previo.id; });
     }
     listados.unshift(nuevo);
-    diasAbiertosHist[diaDe(momento)] = true;                // v1.21: su día queda abierto en el historial
     listados = listados.slice(0, maxHistorial());
     actual = nuevo;
     guardarListados();
@@ -933,8 +933,9 @@
       var lst = actual, t = Reglas.totales(lst.filas);
       if (nubeActiva() && hayPendientes()) { subirNube(); }
       actual = null; maqueta = null; guardarListados(); mostrarError(''); ocultarGuia(); pintarTodo(); irA('#subir');
-      resultado('ok', '¡Guardado en tu historial!', 'El listado del ' + fechaTexto(lst.fecha) + ' (' + plural(t.reservas, 'reserva', 'reservas') +
-        ') quedó en tu historial, abajo. Ya puedes subir otro Excel.');
+      // v2.2: el historial ya no está abajo (solo en /admin)
+      resultado('ok', '¡Listado guardado!', 'El listado del ' + fechaTexto(lst.fecha) + ' (' + plural(t.reservas, 'reserva', 'reservas') +
+        ') quedó guardado. Ya puedes subir otro Excel.');
     });
     $('#btn-compartir').addEventListener('click', function () {
       if (!actual || !maqueta) { return; }
@@ -961,62 +962,16 @@
   }
 
   /* ================================================================
-   * 9) HISTORIAL — los listados guardados en este equipo
+   * 9) HISTORIAL — los listados guardados (v2.2: ya no se pintan aquí; el historial está solo en /admin)
    * ================================================================ */
-  var filtroHistorial = '';                                  // v1.15: el admin ve el de una persona («» = todos)
-  var diasAbiertosHist = {};                                 // v1.21: los días que la persona abrió (true) o cerró (false)
-  /** v1.21 (JX: «el historial mejor por día… dice historial del día tal y fecha tal»): la cabeza de cada día. */
-  function cabezaDia(iso, n, uno, varios) {
-    var hoy = hoyISO(), ayer = diaDe(ahora() - 86400000);
-    var chip = iso === hoy ? ' <span class="chip chip--cambio">Hoy</span>' : iso === ayer ? ' <span class="chip">Ayer</span>' : '';
-    return '<summary><span class="dia__titulo">Historial del ' + esc(fechaHoja(iso)) + '</span>' + chip +
-      '<span class="dia__n">' + plural(n, uno, varios) + '</span></summary>';
-  }
+  /** v2.2 (JX: «ese historial solo lo pueda ver yo, solamente en admin… ni para la Líder de Recepción»): el editador
+   *  YA NO pinta el historial (ni la lista por día, ni el filtro, ni «Borrar todo»); está en /admin (admin.js → «Historial»).
+   *  Cada Excel se sigue guardando igual (en el equipo y en la nube: `listados`). Esta función quedó con su nombre de
+   *  siempre (la llaman muchas partes) y solo decide si se ve «Eliminar» en la barra (v1.4: solo el admin, o sin nube). */
   function pintarHistorial() {
-    // v1.15 (JX): con la nube, cada recepcionista ve SOLO lo suyo (la nube solo le manda lo suyo); el admin ve todo y filtra por persona
-    var autores = [];
-    var autorDe = function (x) { return x.autor ? nombreBonito(x.autor) : ''; };   // v1.18: «Jaime valera» y «Jaime Valera» son la misma persona
-    if (veTodo()) { listados.forEach(function (x) { var a = autorDe(x); if (a && autores.indexOf(a) < 0) { autores.push(a); } }); autores.sort(); }
-    if (filtroHistorial && autores.indexOf(filtroHistorial) < 0) { filtroHistorial = ''; }
-    $('#historial-filtro-caja').hidden = !veTodo() || autores.length < 2;
-    $('#historial-filtro').innerHTML = '<option value="">Todos (' + listados.length + ')</option>' + autores.map(function (a) {
-      var n = listados.filter(function (x) { return autorDe(x) === a; }).length;
-      return '<option value="' + esc(a) + '"' + (a === filtroHistorial ? ' selected' : '') + '>' + esc(a) + ' (' + n + ')</option>';
-    }).join('');
-    var ver = filtroHistorial ? listados.filter(function (x) { return autorDe(x) === filtroHistorial; }) : listados;
-    $('#historial-vacio').hidden = listados.length > 0;
-    $('#historial-nota').hidden = !listados.length;
-    $('#historial-nota-texto').textContent = almacenOk
-      ? 'Se guardan hasta ' + MAX_HISTORIAL + ' listados, solo en este equipo. Si el equipo es compartido, bórralos cuando ya no los necesites.'
-      : 'Este navegador no deja guardar (¿modo incógnito?): el historial dura solo mientras esta página esté abierta.';
-    if (nubeActiva()) {
-      $('#historial-nota-texto').textContent = veTodo()
-        ? 'Ves los listados de todos (cada uno dice quién lo subió). Se borran solos a los ' + nube.dias + ' días.' + (esAdmin() ? '' : ' Solo el administrador puede borrar.')
-        : 'Tu historial: solo los listados que subiste tú, guardados en la nube (los ves en cualquier equipo al entrar). Se borran solos a los ' + nube.dias + ' días; solo el administrador puede borrar.';
-    }
-    $('#btn-borrar-historial').hidden = nubeActiva() && !esAdmin();
     var puedeBorrar = !nubeActiva() || esAdmin();
     $('#btn-eliminar').hidden = !puedeBorrar;
-    $('#acciones').classList.toggle('acciones--cinco', puedeBorrar);   // v1.15: con 5 botones, en celular los de texto van sin ícono                // «Eliminar» de la barra: mismas reglas que «Borrar» (v1.4)
-    var conAutor = !nubeActiva() || veTodo();                // recepción: todo es suyo, no hace falta «por …»
-    function item(x) {
-      var t = Reglas.totales(x.filas), enPantalla = actual && actual.id === x.id;
-      return '<li' + (enPantalla ? ' aria-current="true"' : '') + '><span class="historial__info">' +
-        '<span class="historial__fecha">' + esc(fechaCorta(x.fecha)) + (enPantalla ? ' <span class="chip chip--cambio">En pantalla</span>' : '') + '</span>' +
-        '<span class="historial__meta">' + plural(t.habitaciones, 'habitación', 'habitaciones') + ' · ' + plural(t.reservas, 'reserva', 'reservas') + ' · subido a las ' + esc(horaDe(x.creado)) + (x.autor && conAutor ? ' por <strong>' + esc(autorDe(x)) + '</strong>' : '') + '</span></span>' +
-        '<span class="historial__botones">' +
-        (enPantalla ? '' : '<button type="button" class="boton boton--secundario boton--chico" data-historial="abrir" data-id="' + esc(x.id) + '">Abrir</button>') +
-        (puedeBorrar ? '<button type="button" class="boton boton--secundario boton--chico boton--eliminar" data-historial="borrar" data-id="' + esc(x.id) + '" aria-label="Borrar el listado del ' + esc(fechaCorta(x.fecha)) + '">Borrar</button>' : '') + '</span></li>';
-    }
-    // v1.21: un bloque por día en que se subió (el más reciente abierto; los demás cerrados, salvo que la persona los abra)
-    var grupos = [], porDia = {};
-    ver.forEach(function (x) { var d = diaDe(x.creado); if (!porDia[d]) { porDia[d] = []; grupos.push(d); } porDia[d].push(x); });
-    var primero = grupos[0];
-    $('#lista-historial').innerHTML = grupos.map(function (d) {
-      var abierto = Object.prototype.hasOwnProperty.call(diasAbiertosHist, d) ? diasAbiertosHist[d] : d === primero;
-      return '<details class="dia" data-dia="' + d + '"' + (abierto ? ' open' : '') + '>' + cabezaDia(d, porDia[d].length, 'listado', 'listados') +
-        '<div class="dia__cuerpo"><ul class="historial">' + porDia[d].map(item).join('') + '</ul></div></details>';
-    }).join('');
+    $('#acciones').classList.toggle('acciones--cinco', puedeBorrar);   // v1.15: con 5 botones, en celular los de texto van sin ícono
   }
   /** Borra listados (del equipo y, con la nube, de todos los equipos) y ofrece «Deshacer» 10 s.
    *  todo = «Borrar todo» (en la nube borra todos). Lo usan el historial y «Eliminar» de la barra. */
@@ -1045,41 +1000,18 @@
     guardarListados(); pintarTodo();
     resultado('ok', '¡Listo, se deshizo!', quitados.length === 1 ? 'El listado volvió.' : 'Los ' + quitados.length + ' listados volvieron.');
   }
-  function eventosHistorial() {
-    $('#lista-historial').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-historial]');
-      if (!b) { return; }
-      var id = b.getAttribute('data-id'), x = listados.filter(function (l) { return l.id === id; })[0];
-      if (!x) { return; }
-      if (b.getAttribute('data-historial') === 'abrir') {
-        actual = x; guardarListados(); mostrarError(''); pintarTodo(); irA('#resumen');
-        resultado('ok', '¡Listado abierto!', 'El del ' + fechaCorta(x.fecha) + ' ya está en pantalla.');
-        return;
-      }
-      var t = Reglas.totales(x.filas);
-      preguntar({
-        titulo: '¿Eliminar este listado del historial?',
-        texto: 'El del ' + fechaCorta(x.fecha) + ' (' + plural(t.reservas, 'reserva', 'reservas') + (x.autor && esAdmin() ? ', de ' + x.autor : '') + ')' + (nubeActiva() ? '. Se borra también de la nube.' : '.'),
-        si: 'Sí, eliminar'
-      }).then(function (si) {
-        if (si) { return borrarListados([id], false, 'Listado eliminado del historial.'); }
-      });
-    });
-    $('#historial-filtro').addEventListener('change', function () { filtroHistorial = this.value; pintarHistorial(); });
-    // v1.21: se recuerda qué días abrió o cerró la persona («toggle» no burbujea: se escucha en la captura)
-    $('#lista-historial').addEventListener('toggle', function (e) {
-      var d = e.target && e.target.getAttribute && e.target.getAttribute('data-dia');
-      if (d) { diasAbiertosHist[d] = e.target.open; }
-    }, true);
-    $('#btn-borrar-historial').addEventListener('click', function () {
-      preguntar({
-        titulo: '¿Eliminar todo el historial?',
-        texto: (listados.length === 1 ? 'El listado guardado' : 'Los ' + listados.length + ' listados guardados') + (nubeActiva() ? ' de TODOS los usuarios (también los de tus compañeros), en la nube.' : ' en este equipo.'),
-        si: 'Sí, eliminar todo'
-      }).then(function (si) {
-        if (si) { return borrarListados([], true, 'Historial eliminado.'); }
-      });
-    });
+  /** v2.2: el admin tocó «Abrir» en el historial de /admin → admin.js deja el id en sessionStorage («abrir») y viene aquí.
+   *  Se abre cuando la nube ya trajo los listados (iniciarNube → bajarNube); solo para el admin. */
+  function abrirPedidoDesdeAdmin() {
+    var id = sesionLeer('abrir');
+    if (!id) { return; }
+    sesionGuardar('abrir', null);
+    if (!esAdmin()) { return; }
+    var x = listados.filter(function (l) { return l.id === id; })[0];
+    if (!x) { resultado('error', 'No se encontró ese listado', 'Puede que ya se haya borrado. Vuelve a Administración y actualiza el historial.'); return; }
+    actual = x; guardarListados(); mostrarError(''); pintarTodo();
+    setTimeout(function () { irA('#resumen'); }, 60);
+    resultado('ok', '¡Listado abierto!', 'El del ' + fechaCorta(x.fecha) + (x.autor ? ' (de ' + nombreBonito(x.autor) + ')' : '') + ' ya está en pantalla.');
   }
 
   /* ================================================================
@@ -1096,7 +1028,7 @@
     var t = temaEfectivo();
     if (document.documentElement.getAttribute('data-tema') !== t) { document.documentElement.setAttribute('data-tema', t); }
     var meta = $('meta[name="theme-color"]');
-    if (meta) { meta.setAttribute('content', t === 'oscuro' ? '#16120C' : '#FBF8F1'); }
+    if (meta) { meta.setAttribute('content', t === 'oscuro' ? '#000000' : '#FBF8F1'); }
     var nombres = { auto: 'automático', claro: 'claro', oscuro: 'noche' };
     $('#btn-tema-texto').textContent = 'Tema: ' + nombres[ajustes.tema] + (ajustes.tema === 'auto' ? (t === 'oscuro' ? ' (noche)' : ' (día)') : '');
   }
@@ -1440,9 +1372,10 @@
   };
   function nubeActiva() { return nube.modo === 'nube' && !!nube.usuario; }
   function esAdmin() { return nubeActiva() && nube.usuario.rol === 'admin'; }
-  /* v1.18: Líder de Recepción: ve el historial de todos (y corrige), sin manejar usuarios ni borrar. (v1.21: «Quién hizo qué» es solo del admin, en /admin) */
+  /* v1.18: Líder de Recepción: ve el historial de todos (y corrige), sin manejar usuarios ni borrar. (v1.21: «Quién hizo qué» es solo del admin, en /admin)
+     v2.2 (JX): la líder ya NO ve el historial ni los listados de otros (el historial está solo en /admin); sigue cambiando su contraseña. */
   function esLider() { return nubeActiva() && nube.usuario.rol === 'lider'; }
-  function veTodo() { return esAdmin() || esLider(); }
+  function veTodo() { return esAdmin() || esLider(); }      // v2.2: ya solo se usa para «Cambiar mi contraseña» (admin y líder)
   var NOMBRE_ROL = { admin: 'Administrador', lider: 'Líder de Recepción', recepcion: 'Recepción' };
   function hayPendientes() { return Object.keys(nube.pend).length > 0 || nube.sueltas.length > 0; }
   function guardarNube() {
@@ -1499,7 +1432,7 @@
       return sesionSigue().then(function (sigue) {
         if (!sigue.ok) { nube.modo = 'nube'; nube.usuario = usuarioSano(j.usuario); return cerrarSola(sigue.motivo, true); }
         ponerUsuario(j.usuario);
-        return bajarNube(true);
+        return bajarNube(true).then(abrirPedidoDesdeAdmin);   // v2.2: «Abrir» del historial de /admin
       });
     }, function (e) {
       if (e.tipo === 'sin-conexion' && nube.usuario) {      // sin señal pero ya había entrado en ESTA pestaña: se sigue trabajando aquí
@@ -1592,7 +1525,7 @@
         tipo: pendientes ? 'eliminar' : 'salir',
         titulo: pendientes ? '¿Salir sin subir los cambios?' : '¿Salir de tu cuenta?',
         texto: pendientes ? 'Hay cambios que todavía no se han subido a la nube (¿sin señal?). Si sales ahora se pierden.'
-          : 'En este equipo se borra el historial (sigue guardado en la nube). Para volver, entras con tu nombre y tu contraseña.',
+          : 'En este equipo no queda nada guardado (sigue en la nube). Para volver, entras con tu nombre y tu contraseña.',
         si: pendientes ? 'Salir igual' : 'Sí, salir'
       });
     }).then(function (si) {
@@ -1601,7 +1534,7 @@
       var nombre = nube.usuario ? nube.usuario.nombre : '';
       pedir('POST', 'salir', {}).catch(nada).then(function () {
         olvidarEquipo(); pintarTodo(); pedirEntrar(false, '');
-        resultado('salir', 'Sesión cerrada', (nombre ? '¡Hasta pronto, ' + nombre + '! ' : '') + 'En este equipo ya no queda nada del historial.');
+        resultado('salir', 'Sesión cerrada', (nombre ? '¡Hasta pronto, ' + nombre + '! ' : '') + 'En este equipo ya no queda nada guardado.');
       });
     });
   }
@@ -1715,7 +1648,7 @@
       }
       if (e.estado === 410) {                                // lo borró el admin (o se venció a los 30 días)
         var eraActual = quitarLocal(id); guardarNube(); guardarListados();
-        if (eraActual) { pintarTodo(); aviso('El administrador borró ese listado del historial.', 4200, true); } else { pintarHistorial(); }
+        if (eraActual) { pintarTodo(); aviso('El administrador borró ese listado.', 4200, true); } else { pintarHistorial(); }
         return;
       }
       throw e;
@@ -1794,7 +1727,7 @@
     }
     listados.sort(function (a, b) { return b.creado - a.creado; });
     if (listados.length > maxHistorial()) { listados = listados.slice(0, maxHistorial()); }
-    if (actualAntes && !actual) { aviso('El administrador borró ese listado del historial.', 4200, true); }   // v1.15: cada Excel va aparte (ya no se reemplazan)
+    if (actualAntes && !actual) { aviso('El administrador borró ese listado.', 4200, true); }   // v1.15: cada Excel va aparte (ya no se reemplazan)
     if (!cambio) { return; }
     guardarListados();
     if (cambioActual || actualAntes !== (actual ? actual.id : null)) { pintarTodo(); } else { pintarHistorial(); }
@@ -1974,9 +1907,9 @@
       pedirEntrar(false, '');                                // v1.16 (JX): sin explicar por qué (menos texto en la puerta)
       if (motivo === 'inactivo') {
         resultado('salir', 'Sesión cerrada', 'Pasaron 2 horas sin usar la página' + (nombre ? ' (' + nombre + ')' : '') +
-          ': por seguridad se cerró sola. Para volver, entra con tu nombre y tu contraseña.' + (alAbrir ? '' : ' Todo lo que hiciste quedó guardado en tu historial.'));
+          ': por seguridad se cerró sola. Para volver, entra con tu nombre y tu contraseña.' + (alAbrir ? '' : ' Todo lo que hiciste quedó guardado.'));
       } else if (motivo === 'manual') {
-        resultado('salir', 'Sesión cerrada', (nombre ? '¡Hasta pronto, ' + nombre + '! ' : '') + 'Todo quedó guardado en tu historial.');
+        resultado('salir', 'Sesión cerrada', (nombre ? '¡Hasta pronto, ' + nombre + '! ' : '') + 'Todo quedó guardado.');
       }
     });
   }
@@ -2059,7 +1992,7 @@
 
   function iniciar() {
     aplicarTema();
-    eventosSubir(); eventosEditar(); eventosSalida(); eventosHistorial(); eventosAjustes(); eventosNube(); eventosSesion(); eventosDeshacer(); eventosGuia(); eventosEditar2();
+    eventosSubir(); eventosEditar(); eventosSalida(); eventosAjustes(); eventosNube(); eventosSesion(); eventosDeshacer(); eventosGuia(); eventosEditar2();
     /* v1.10: la hora de «Impreso el …» de la vista de la hoja se pone al día cada minuto (al imprimir se pone la exacta) */
     setInterval(function () { if (actual && maqueta && !imprimiendo && !document.hidden && Math.floor(ahora() / 60000) !== minutoHoja) { pintarHoja(); } }, 15000);
     /* v1.15: al RECARGAR la misma pestaña vuelve el listado que estaba en pantalla; en una pestaña nueva

@@ -28,7 +28,7 @@
   }
   document.documentElement.setAttribute('data-tema', tema);
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) { meta.setAttribute('content', tema === 'oscuro' ? '#16120C' : '#FBF8F1'); }
+  if (meta) { meta.setAttribute('content', tema === 'oscuro' ? '#000000' : '#FBF8F1'); }
 })();
 
 /* =====================================================================

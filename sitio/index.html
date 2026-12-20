@@ -69,7 +69,7 @@
     <!-- VERSIÓN (zona editable): se cambia en CADA versión que se publica. En la web va SOLO el número
          con «v» minúscula (pedido de JX, v1.4 y v1.6; en v1.5 fue «V»): la fecha y la hora de cada versión se anotan en CLAUDE.md («Historial») y en
          README.md («Versiones»). -->
-    <p class="encabezado__version"><span class="solo-lector">Versión </span><span class="encabezado__version-num">v2.1</span></p>
+    <p class="encabezado__version"><span class="solo-lector">Versión </span><span class="encabezado__version-num">v2.2</span></p>
     <!-- TÍTULO (zona editable; v1.23–v1.24, JX: «Editador De Reservas De La Extranet», con Mayúscula Inicial en cada palabra, tal cual).
          JX (v1.24): «lo único era cambiar el H1 o el título». El enlace a la extranet NO va aquí arriba: v1.25 → debajo de la tarjeta de «Entrar» y de los pasos de «Sube el Excel».
          La pestaña del navegador, la pantalla de carga y los datos del PDF siguen con el nombre corto «Editador de reservas DP». -->
@@ -251,25 +251,10 @@
       <p class="imprimir-falta" id="imprimir-falta">Para imprimir la hoja usa el botón «Imprimir» de la página y escribe tu nombre: sale impreso en la hoja.</p>
     </section>
 
-    <!-- ===========================================================
-         SECCIÓN: HISTORIAL
-         Qué es: los listados guardados (en el equipo y, con la nube, en la nube), para volver a
-         imprimirlos sin subir el Excel otra vez. v1.21 (JX): POR DÍA → un bloque por día
-         («Historial del sábado 21/11/2026»): el más reciente abierto, los demás cerrados.
-         Depende de: #lista-historial; «Historial» en app.js; .dias / .dia en estilos.css
-         =========================================================== -->
-    <section class="seccion" id="historial" aria-labelledby="historial-titulo">
-      <h2 class="seccion__titulo" id="historial-titulo">Historial</h2>
-      <p class="nota" id="historial-vacio">Todavía no hay listados guardados. Cada Excel que subas queda aquí para volver a imprimirlo.</p>
-      <!-- v1.15: solo el administrador ve el historial de todos y puede filtrarlo por persona -->
-      <label class="campo historial__filtro" for="historial-filtro" id="historial-filtro-caja" hidden>
-        <span class="campo__etiqueta">Ver el historial de</span>
-        <span class="selector"><select id="historial-filtro"><option value="">Todos</option></select></span>
-      </label>
-      <div class="dias" id="lista-historial"></div>
-      <p class="nota historial__nota" id="historial-nota" hidden><span id="historial-nota-texto">Se guardan hasta 30 listados, solo en este equipo. Si el equipo es compartido, bórralos cuando ya no los necesites.</span>
-        <button type="button" class="boton boton--secundario boton--chico boton--eliminar" id="btn-borrar-historial">Borrar todo el historial</button></p>
-    </section>
+    <!-- v2.2 (JX: «ese historial solo lo pueda ver yo, solamente en admin, más nadie… ni siquiera la Líder de Recepción»):
+         aquí iba la sección HISTORIAL (#historial, desde v1.0; por día desde v1.21). Ya NO sale en el editador para
+         nadie (tampoco sin la nube): el historial de todos está en la página de Administración (admin/index.html →
+         #historial, «Ver, Abrir y Borrar»). Cada Excel se sigue guardando igual (en el equipo y en la nube). -->
 
   </main>
 
@@ -302,7 +287,7 @@
        Qué es: Imprimir · Descargar PDF · Compartir · Eliminar (v1.4: quita el
        listado que está en pantalla; solo existe cuando hay un Excel subido,
        porque la barra entera aparece solo entonces. Con la nube activa solo
-       lo ve el administrador, igual que «Borrar» del historial).
+       lo ve el administrador, igual que «Borrar» del historial de /admin).
        Depende de: .acciones y .boton--eliminar en estilos.css; «Salida» en app.js
        =========================================================== -->
   <section class="acciones" id="acciones" aria-label="Sacar la hoja" hidden>
@@ -318,8 +303,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.6 10.8l6.3-3.6M8.6 13.2l6.3 3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       Compartir
     </button>
-    <!-- v1.15 (JX): guarda el listado en el historial y deja la pantalla limpia para subir otro Excel -->
-    <button type="button" class="boton boton--secundario" id="btn-nuevo" aria-label="Guardar en el historial y hacer otro">
+    <!-- v1.15 (JX): guarda el listado y deja la pantalla limpia para subir otro Excel (v2.2: el historial está solo en /admin) -->
+    <button type="button" class="boton boton--secundario" id="btn-nuevo" aria-label="Guardar y hacer otro">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3.5V8h4.5M12 11v6M9 14h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="acciones__nuevo"><span class="acciones__nuevo-largo">Guardar y h</span><span class="acciones__nuevo-corto">H</span>acer otro</span>
     </button>

@@ -6,7 +6,7 @@ Subes el Excel de llegadas que descargas de la extranet y el editador lo limpia,
 
 🔗 **Ábrelo aquí:** <https://editador-reservas-doradoplaza-bg.pages.dev>
 
-🏷️ **Versión actual: v2.1** · 2 dic 2026, 5:51 p. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
+🏷️ **Versión actual: v2.2** · 20 dic 2026, 12:56 a. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
 
 | Antes (a mano) | Con el editador |
 |---|---|
@@ -17,7 +17,8 @@ Subes el Excel de llegadas que descargas de la extranet y el editador lo limpia,
 | Armar la hoja y sumar los totales | Hoja carta lista, con **total de habitaciones y de reservas** |
 
 - 🔒 **Solo entra recepción:** cada recepcionista entra con **su usuario y contraseña** (los crea el administrador).
-- ☁️ **El historial queda en la nube**: cada recepcionista ve **el suyo** en cualquier equipo al entrar (el administrador ve el de todos). Si se borra la caché o cambias de computador, no se pierde nada. Se borra solo a los **30 días**.
+- ☁️ **Cada listado queda guardado en la nube** (si se borra la caché o cambias de computador, no se pierde nada) y se borra solo a los **30 días**. **El historial solo lo ve el administrador**, en `/admin` (desde v2.2; recepción y la Líder ya no lo ven).
+- 🌙 **Modo noche negro de verdad** (desde v2.2), con el mismo dorado.
 - 🔒 **La sesión se cierra sola a las 2 horas sin usar** la página (desde v1.26; antes media hora). **Desde v2.0, cerrar la pestaña, el navegador o apagar el PC ya NO la cierra**: al volver entras directo si no han pasado 2 horas. En un PC compartido, toca **«Salir de este equipo»** al terminar tu turno.
 - 📄 **El Excel no sale de tu equipo:** se lee ahí mismo. A la nube solo va el listado ya armado (reserva, habitaciones, agencia y titular).
 - 🔗 **El enlace para bajar el Excel está en la misma página** (desde v1.22): desde v1.25 va **debajo de la tarjeta de «Entrar»** y, ya adentro, **debajo de los pasos de «Sube el Excel»**: «Descarga el Excel desde aquí: **extranet.doradoplaza.com**» (se abre en otra pestaña).
@@ -97,8 +98,8 @@ Lo hecho a mano queda **marcado en la pantalla** («Corregida a mano», «Agrega
 Desde **v1.15** (pedido de JX):
 
 - **Cada Excel que subes queda como un listado aparte** en tu historial, aunque sea del mismo día o el mismo archivo otra vez. (Hasta v1.14 un Excel del mismo día reemplazaba al anterior y marcaba «Nueva / Cambió / Ya no está»; eso ya no se usa.)
-- **Al entrar, la pantalla sale limpia** para subir un Excel. Lo que hiciste antes está en tu **Historial** (abajo): tócalo en **Abrir** para volver a imprimirlo.
-- **«Guardar y hacer otro»** (botón de la barra de abajo, con el ícono de una hoja con «+»; en celular solo el ícono y en tablet «Hacer otro»): el listado en pantalla ya está guardado; el botón lo deja en tu historial, limpia la pantalla y te lleva a **Subir el Excel** para hacer otro. Sale el ✓ «¡Guardado en tu historial!».
+- **Al entrar, la pantalla sale limpia** para subir un Excel. Lo que hiciste antes queda guardado en la nube. **Desde v2.2 el historial solo lo ve el administrador** (en `/admin`, con **Abrir** para volver a imprimirlo): si necesitas reimprimir uno viejo, pídeselo a Jampier o vuelve a subir el Excel.
+- **«Guardar y hacer otro»** (botón de la barra de abajo, con el ícono de una hoja con «+»; en celular solo el ícono y en tablet «Hacer otro»): el listado en pantalla ya está guardado; el botón lo deja guardado, limpia la pantalla y te lleva a **Subir el Excel** para hacer otro. Sale el ✓ «¡Listado guardado!» (hasta v2.1: «¡Guardado en tu historial!»).
 - **Recargar** la página (F5) deja el mismo listado en pantalla; una **pestaña nueva** o una **entrada nueva** sale limpia.
 
 ## 5. Imprimir, PDF y compartir
@@ -112,7 +113,8 @@ Desde **v1.15** (pedido de JX):
 
 ## 6. Historial, modo noche y ajustes
 
-- **Historial**: cada Excel que subes queda guardado con sus correcciones. **Con la nube**, desde **v1.15 cada recepcionista ve solo SU historial** (lo que subió él, en cualquier equipo al entrar) y **el administrador ve el de todos**, con «subido … por **Nombre**» y el filtro **«Ver el historial de»** (Todos o una persona). Cada listado se borra solo a los 30 días; solo el administrador puede borrar a mano. Sin la nube queda solo en ese equipo (hasta 30 listados). Toca **Abrir** para volver a imprimir uno.
+- **Historial — desde v2.2 SOLO el administrador, en `/admin`** (JX: «solo lo pueda ver yo… ni siquiera la Líder»). En el editador ya no sale para nadie, tampoco sin la nube. En **Administración → Historial**: por día, «Ver el historial de» (una persona) y en cada listado **Abrir** (abre el editador con ese listado en pantalla) y **Borrar** (con «Deshacer» 10 s); al final «Borrar todo el historial». Lo de abajo es cómo era hasta v2.1.
+- *(Hasta v2.1)* **Historial**: cada Excel que subes queda guardado con sus correcciones. **Con la nube**, desde **v1.15 cada recepcionista ve solo SU historial** (lo que subió él, en cualquier equipo al entrar) y **el administrador ve el de todos**, con «subido … por **Nombre**» y el filtro **«Ver el historial de»** (Todos o una persona). Cada listado se borra solo a los 30 días; solo el administrador puede borrar a mano. Sin la nube queda solo en ese equipo (hasta 30 listados). Toca **Abrir** para volver a imprimir uno.
 - **Por día** (desde v1.21, pedido de JX): el historial sale en bloques **«Historial del domingo 22/11/2026»**, con «Hoy» o «Ayer» y cuántos listados tiene. El día más reciente sale **abierto** y los anteriores **cerrados**: tócalos para abrirlos (la página recuerda los que abriste o cerraste mientras sigas en ella).
 - Al entrar o abrir una pestaña nueva, la pantalla sale limpia (v1.15); al recargar, sigue el listado que tenías.
 - **Tema**: automático (modo noche de 6 p. m. a 6 a. m.), claro o noche. Solo cambia la pantalla: la hoja siempre sale en blanco. **Desde v1.27, con la nube, el tema es de cada cuenta**: el que pongas es solo tuyo, te sigue a cualquier PC o celular donde entres y nadie más te lo cambia (antes era del computador: si un compañero lo cambiaba en un PC compartido, le cambiaba a todos). En la puerta «Entrar» siempre sale el automático. Sin la nube, como antes: es del equipo.
@@ -168,8 +170,8 @@ Al tocarlo se abre **Mi cuenta**: **Guardar ahora**, **Cambiar mi contraseña** 
 
 | Permiso | Qué puede hacer |
 |---|---|
-| **Recepción** | Sube el Excel, corrige, imprime, descarga y comparte. Ve **solo su historial**. |
-| **Líder de Recepción** | Lo mismo, y además ve **el historial de todos** (con filtro por persona), puede corregir cualquier listado y (desde v1.19) **cambia su propia contraseña** en «Mi cuenta». **No** maneja usuarios, **no** borra, **no** cambia los ajustes de la hoja y, desde v1.21, **no** ve «Quién hizo qué» (quedó solo para el administrador, en `/admin`; de v1.18 a v1.20 sí lo veía). |
+| **Recepción** | Sube el Excel, corrige, imprime, descarga y comparte. Desde v2.2 **no ve el historial** (hasta v2.1 veía el suyo). |
+| **Líder de Recepción** | Lo mismo, y (desde v1.19) **cambia su propia contraseña** en «Mi cuenta». Desde v2.2 **no ve el historial ni corrige listados de otros** (de v1.18 a v2.1 sí). **No** maneja usuarios, **no** borra, **no** cambia los ajustes de la hoja y, desde v1.21, **no** ve «Quién hizo qué» (quedó solo para el administrador, en `/admin`; de v1.18 a v1.20 sí lo veía). |
 | **Administrador** | Todo lo anterior y lo de abajo. |
 
 **Los nombres van siempre con Mayúscula Inicial** (v1.18): aunque se escriba «jaime valera», «Jaime valera» o «JAIME VALERA», queda «Jaime Valera» (las tildes y la ñ se respetan; los usuarios que ya existían se arreglan solos).
@@ -187,7 +189,8 @@ Al tocarlo se abre **Mi cuenta**: **Guardar ahora**, **Cambiar mi contraseña** 
 - **Usuarios de recepción:** **+ Nuevo usuario** (**nombre y apellido** —con eso entra y así sale en la hoja; desde v1.13 ya no hay un «usuario» aparte; si lo escribes todo en minúsculas, la web le pone las mayúsculas— y **la contraseña que tú escribes**; el dado inventa una si quieres; entrégasela en persona: con esa entra siempre), **Contraseña nueva** (si alguien la olvidó o quieres cambiársela), **Ver contraseña** (v1.20), **Nombre**, **Permisos** (v1.18; antes «Hacer / Quitar administrador») y **Desactivar** (si alguien se va: no puede entrar y lo que hizo queda guardado). Siempre queda al menos un administrador. **Desde v1.27 cada usuario es un desplegable**: cerrado se ve solo el nombre con sus chips (Administrador, Líder de Recepción, Tú…); al tocarlo se abren «Entra con su nombre · creado el…» y sus botones (y sigue abierto después de cambiar algo). **Desde v2.0 esos botones son botones de verdad** (antes texto subrayado); «Desactivar» va en rojo.
 - **Quién hizo qué:** quién entró, quién subió cada Excel, quién corrigió, agregó o quitó cada reserva, quién imprimió o descargó el PDF, y a qué hora (últimos 30 días). **Por día** (v1.21): «Historial del domingo 22/11/2026 · N acciones»; **hoy** sale abierto y los días anteriores **cerrados** (al tocar uno se abre y trae lo de ese día). El botón **Actualizar** trae lo último de todos los equipos.
 - **Permisos** de cada usuario (Recepción / Líder de Recepción / Administrador). Siempre queda al menos un administrador activo.
-- En el **editador** (no en `/admin`): **ver el historial de todos** (filtro «Ver el historial de»), **Borrar** listados del historial, **Eliminar** el que está en pantalla y los **ajustes de la hoja para todos** («Más ajustes»: casilla «Llegó» y «Ahorrar papel»).
+- **Historial** (desde v2.2, en `/admin`; antes en el editador): los listados de todos por día, filtro «Ver el historial de», **Abrir** (lo pone en pantalla en el editador) y **Borrar** / «Borrar todo el historial».
+- En el **editador**: **Eliminar** el que está en pantalla y los **ajustes de la hoja para todos** («Más ajustes»: casilla «Llegó» y «Ahorrar papel»).
 
 > Si la página se abre con doble clic, en el computador de la casa o mientras Cloudflare no tiene la nube lista, funciona **sola en ese equipo**, como antes (sin pedir usuario).
 
@@ -338,6 +341,7 @@ En la página, debajo del logo, se ve **solo el número de la versión** con «v
 
 | Versión | Fecha y hora | Qué cambió |
 |---|---|---|
+| **v2.2** | 20 dic 2026, 12:56 a. m. | **El historial solo lo ve el administrador, en `/admin`** (JX: «ese historial solo lo pueda ver yo… ni siquiera la Líder de Recepción»): ya no sale abajo en el editador para nadie (tampoco sin la nube). En **Administración** está la sección **Historial**: por día, con «Ver el historial de» (una persona), y en cada listado **Abrir** (te lleva al editador con ese listado en pantalla para reimprimirlo o bajar el PDF) y **Borrar** (con «Deshacer»); al final «Borrar todo el historial». La Líder ya no ve ni corrige listados de otros. «Guardar y hacer otro» dice «¡Listado guardado!». **Modo noche negro de verdad** (JX: «un negro verdadero con ese mismo color dorado… negro negro fuerte»): fondo negro puro, tarjetas casi negras, líneas en dorado oscuro, sin el granito café que lo hacía ver opaco; el dorado y las letras no cambian y la hoja sigue en papel blanco. |
 | **v2.1** | 2 dic 2026, 5:51 p. m. | **Crédito del pie con enlace, maletín y brillo** (pedido de JX), en el editador y en `/admin`: «Diseño y desarrollo: **JX Enterprise** 💼». «JX Enterprise» y el maletín abren la web de JX en otra pestaña; un brillo los cruza de ida y de vuelta cada 10 segundos (4 con el mouse o el teclado) y **solo el maletín se mece**. Con «reducir movimiento» queda quieto, y se pausa cuando el pie no está en pantalla. La hoja impresa sigue sin crédito. |
 | **v2.0** | 23 nov 2026, 12:11 p. m. | JX: «quiero que sean botones mejor, así se ve solo algo escrito y ya, muy básico… no dejar ninguno así». **Todo lo que se toca es un botón** (ya no texto subrayado): «Cerrar», «Salir de este equipo» e «Ir a Administración» en **Mi cuenta** (en el editador y en `/admin`), los botones de cada usuario en `/admin`, «Volver a lo del Excel» y «Quitar de la hoja» al corregir, «Usar DD/MM/AAAA» y «Corregir las sugeridas» en los avisos, «Agregarla a mano», «Devolver a la hoja», «Borrar» y «Borrar todo el historial», y «Volver al editador». Lo que borra o saca de la cuenta va en rojo. Se acomodan en todas las pantallas (en celular angosto, uno por renglón). Solo el enlace a la extranet sigue siendo enlace (abre otra página). **La sesión ya no se cierra al cerrar la pestaña, el navegador o apagar el PC: solo a las 2 horas sin usar** (con «¿Sigues ahí?» 1 minuto antes); en un PC compartido, «Salir de este equipo» al terminar el turno. JX dejó el proyecto **en pausa en esta versión** hasta que avise algo nuevo. |
 | **v1.27** | 23 nov 2026, 8:27 a. m. | JX: «si Daniel cambió el tema también me apareció a mí y no debería… cada quien con un tema personal», «un sonido de hecho o de listo después de imprimir… en Más ajustes para activarlo y desactivarlo» y «los historiales tienen un desplegable… quiero que también lo tengan los usuarios». **El tema es de cada cuenta** (se guarda en la nube y te sigue a cualquier equipo; en la puerta «Entrar», automático). **Sonido al imprimir** «impresora + campanita» (el n.º 8 que escogió JX en la prueba): **viene prendido** y cada uno lo apaga en **Más ajustes** solo para su cuenta. En `/admin` **cada usuario se despliega** (cerrado: nombre y chips; abierto: sus botones). La casilla «Llegó» y «Ahorrar papel» siguen siendo del administrador para todos. |

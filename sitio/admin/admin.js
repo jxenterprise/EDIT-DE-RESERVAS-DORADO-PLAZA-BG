@@ -6,6 +6,7 @@
  *  solamente esta partecita y más nada… una web index aparte, carpeta admin y todo».
  *  Aquí quedó lo que antes era la sección «Administración» de la web principal (js/app.js):
  *   · Usuarios: crear, nombre, ver contraseña (v1.20), contraseña nueva, permisos, activar / desactivar.
+ *   · Historial (v2.2, JX: «solo lo pueda ver yo»): los listados de todos, por día, con Abrir y Borrar.
  *   · Quién hizo qué, POR DÍA (v1.21, JX: «el historial mejor por día… lo de ayer se queda cerrado y dice
  *     historial del día tal… uno presiona y se abre»): hoy abierto; los días anteriores cerrados.
  *  Usa la MISMA nube (/api/…), la MISMA sesión (cookie dp_sesion) y las MISMAS reglas que la web principal:
@@ -17,7 +18,7 @@
  *  (CLAUDE.md, «Datos que se repiten»). ES5 a propósito (los PC viejos de recepción).
  *
  *  Módulos: 1 utilidades · 2 almacén · 3 fechas · 4 tema · 5 ventanitas · 6 nube · 7 sesión ·
- *           8 entrar y salir · 9 mi cuenta · 10 usuarios · 11 quién hizo qué por día · 12 arranque
+ *           8 entrar y salir · 9 mi cuenta · 10 usuarios · 11b historial (v2.2) · 11 quién hizo qué por día · 12 arranque
  * ===================================================================== */
 (function (window, document) {
   'use strict';
@@ -106,7 +107,7 @@
     var t = temaEfectivo(), elegido = temaElegido();
     if (document.documentElement.getAttribute('data-tema') !== t) { document.documentElement.setAttribute('data-tema', t); }
     var meta = $('meta[name="theme-color"]');
-    if (meta) { meta.setAttribute('content', t === 'oscuro' ? '#16120C' : '#FBF8F1'); }
+    if (meta) { meta.setAttribute('content', t === 'oscuro' ? '#000000' : '#FBF8F1'); }
     var nombres = { auto: 'automático', claro: 'claro', oscuro: 'noche' };
     $('#btn-tema-texto').textContent = 'Tema: ' + nombres[elegido] + (elegido === 'auto' ? (t === 'oscuro' ? ' (noche)' : ' (día)') : '');
   }
@@ -400,6 +401,7 @@
     $('#sin-acceso').hidden = cual !== 'sin-acceso';
     $('#sin-nube').hidden = cual !== 'sin-nube';
     $('#usuarios').hidden = cual !== 'panel';
+    $('#historial').hidden = cual !== 'panel';            // v2.2
     $('#actividad').hidden = cual !== 'panel';
     $('#btn-cuenta').hidden = !nubeActiva() || cual === 'entrar';
   }
@@ -445,7 +447,7 @@
     }
     mostrarParte('panel');
     if (nuevo.cambiar) { setTimeout(function () { abrirCuenta(true); }, 50); }
-    return Promise.all([cargarUsuarios(), cargarDias()]).catch(nada);   // si falla, ya se mostró (o se reintenta con «Actualizar»)
+    return Promise.all([cargarUsuarios(), cargarHistorial(), cargarDias()]).catch(nada);   // v2.2: + el historial   // si falla, ya se mostró (o se reintenta con «Actualizar»)
   }
   function entrar() {
     var usuario = $('#e-usuario').value.replace(/\s+/g, ' ').trim(), clave = $('#e-clave').value, boton = $('#e-entrar');
@@ -718,6 +720,151 @@
   }
 
   /* ================================================================
+   * 11b) HISTORIAL (v2.2, JX: «ese historial solo lo pueda ver yo, solamente en admin, más nadie… ni siquiera la
+   *      Líder de Recepción»; escogió «Ver, Abrir y Borrar»). Antes estaba en el editador (js/app.js, módulo 9).
+   *      hist.listados = los listados de todos (GET /api/listados: el admin recibe todos) · hist.filtro = una persona
+   *      hist.abiertos[dia] = lo que la persona abrió o cerró (si no ha tocado, abierto solo el día más reciente).
+   *      «Abrir»: deja el id en sessionStorage («abrir») y va al editador, que lo pone en pantalla (app.js →
+   *      abrirPedidoDesdeAdmin). «Borrar»: DELETE /api/listados/:id con «Deshacer» 10 s (vuelve con otro id, a su dueño).
+   * ================================================================ */
+  var MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var hist = { listados: [], filtro: '', abiertos: {}, cargado: false };
+  /** '2026-12-19' → 'sáb 19 dic 2026' (igual que fechaCorta de js/app.js). */
+  function fechaCorta(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) { return ''; }
+    return DIAS[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()].slice(0, 3) + ' ' + (+m[3]) + ' ' + MESES_CORTOS[+m[2] - 1] + ' ' + m[1];
+  }
+  /** Igual que ReglasListado.totales (js/listado.js): las reservas que salen en la hoja y sus habitaciones. */
+  function totalesDe(x) {
+    var r = 0, h = 0;
+    (x.filas || []).forEach(function (f) { if (f && !f.quitada) { r++; h += +f.hab || 0; } });
+    return { reservas: r, habitaciones: h };
+  }
+  function autorDe(x) { return x.autor ? nombreBonito(x.autor) : ''; }
+  function idNuevo() { return 'l' + ahora().toString(36) + Math.floor(Math.random() * 1296).toString(36); }   // igual que idListado() de app.js
+  function cabezaDiaHist(iso, n) {
+    var hoy = hoyISO(), ayer = diaDe(ahora() - DIA_MS);
+    var chip = iso === hoy ? ' <span class="chip chip--cambio">Hoy</span>' : iso === ayer ? ' <span class="chip">Ayer</span>' : '';
+    return '<summary><span class="dia__titulo">Historial del ' + esc(fechaDia(iso)) + '</span>' + chip +
+      '<span class="dia__n">' + plural(n, 'listado', 'listados') + '</span></summary>';
+  }
+  function pintarHistorial() {
+    var autores = [];
+    hist.listados.forEach(function (x) { var a = autorDe(x); if (a && autores.indexOf(a) < 0) { autores.push(a); } });
+    autores.sort();
+    if (hist.filtro && autores.indexOf(hist.filtro) < 0) { hist.filtro = ''; }
+    $('#historial-filtro-caja').hidden = autores.length < 2;
+    $('#historial-filtro').innerHTML = '<option value="">Todos (' + hist.listados.length + ')</option>' + autores.map(function (a) {
+      var n = hist.listados.filter(function (x) { return autorDe(x) === a; }).length;
+      return '<option value="' + esc(a) + '"' + (a === hist.filtro ? ' selected' : '') + '>' + esc(a) + ' (' + n + ')</option>';
+    }).join('');
+    var ver = hist.filtro ? hist.listados.filter(function (x) { return autorDe(x) === hist.filtro; }) : hist.listados;
+    $('#historial-vacio').hidden = !hist.cargado || hist.listados.length > 0;
+    $('#historial-borrar-todo').hidden = !hist.listados.length;
+    $('#historial-nota').textContent = 'Los listados que subió cada persona (cada uno dice quién y a qué hora). Se borran solos a los ' + nube.dias + ' días.';
+    function item(x) {
+      var t = totalesDe(x), a = autorDe(x);
+      return '<li><span class="historial__info">' +
+        '<span class="historial__fecha">' + esc(fechaCorta(x.fecha)) + '</span>' +
+        '<span class="historial__meta">' + plural(t.habitaciones, 'habitación', 'habitaciones') + ' · ' + plural(t.reservas, 'reserva', 'reservas') +
+        ' · subido a las ' + esc(horaDe(x.creado)) + (a ? ' por <strong>' + esc(a) + '</strong>' : '') + '</span></span>' +
+        '<span class="historial__botones">' +
+        '<button type="button" class="boton boton--secundario boton--chico" data-historial="abrir" data-id="' + esc(x.id) + '" aria-label="Abrir en el editador el listado del ' + esc(fechaCorta(x.fecha)) + (a ? ' de ' + esc(a) : '') + '">Abrir</button>' +
+        '<button type="button" class="boton boton--secundario boton--chico boton--eliminar" data-historial="borrar" data-id="' + esc(x.id) + '" aria-label="Borrar el listado del ' + esc(fechaCorta(x.fecha)) + (a ? ' de ' + esc(a) : '') + '">Borrar</button>' +
+        '</span></li>';
+    }
+    var grupos = [], porDia = {};
+    ver.forEach(function (x) { var d = diaDe(x.creado); if (!porDia[d]) { porDia[d] = []; grupos.push(d); } porDia[d].push(x); });
+    var primero = grupos[0];
+    $('#lista-historial').innerHTML = grupos.map(function (d) {
+      var abierto = tiene(hist.abiertos, d) ? hist.abiertos[d] : d === primero;
+      return '<details class="dia" data-dia="' + d + '"' + (abierto ? ' open' : '') + '>' + cabezaDiaHist(d, porDia[d].length) +
+        '<div class="dia__cuerpo"><ul class="historial">' + porDia[d].map(item).join('') + '</ul></div></details>';
+    }).join('');
+  }
+  /** Trae de la nube los listados de todos (el admin los recibe todos; los borrados no vienen). */
+  function cargarHistorial() {
+    if (!esAdmin()) { return Promise.resolve(); }
+    return pedir('GET', 'listados?desde=0').then(function (r) {
+      nube.dias = +r.guardarDias || nube.dias;
+      hist.listados = (r.listados || []).filter(function (it) {
+        return it && !it.borrado && esObjeto(it.datos) && Array.isArray(it.datos.filas);
+      }).map(function (it) {
+        var d = it.datos; d.id = it.id; d.creado = +d.creado || +it.t || 0;
+        return d;
+      }).sort(function (a, b) { return b.creado - a.creado; });
+      hist.cargado = true;
+      pintarHistorial();
+    }, function (e) { if (e.estado === 401) { sesionVencida(); } throw e; });
+  }
+  /** «Deshacer» de borrar: vuelve con OTRO id (el viejo ya se borró en la nube) y la nube se lo devuelve a su dueño (autorId). */
+  function devolverHistorial(quitados) {
+    return Promise.all(quitados.map(function (x) {
+      var y = JSON.parse(JSON.stringify(x));
+      y.id = idNuevo(); y.actualizado = ahora();
+      return pedir('PUT', 'listados/' + encodeURIComponent(y.id), { datos: y, base: 0, actividad: ['Deshizo: devolvió el listado del ' + fechaTexto(y.fecha)] });
+    })).then(function () {
+      return cargarHistorial();
+    }).then(function () {
+      refrescarActividad();
+      resultado('ok', '¡Listo, se deshizo!', quitados.length === 1 ? 'El listado volvió.' : 'Los ' + quitados.length + ' listados volvieron.');
+    }, function () { resultado('error', 'No se pudo deshacer', 'Revisa la conexión e inténtalo otra vez.'); });
+  }
+  function borrarHistorial(ids, todo, textoListo) {
+    var quitados = hist.listados.filter(function (l) { return todo || ids.indexOf(l.id) >= 0; });
+    return pedir('DELETE', 'listados' + (todo ? '' : '/' + encodeURIComponent(ids[0])), {}).then(function () {
+      hist.listados = hist.listados.filter(function (l) { return quitados.indexOf(l) < 0; });
+      pintarHistorial(); refrescarActividad();
+      conDeshacer(textoListo, function () { devolverHistorial(quitados); });
+    }, function (e) {
+      if (e.estado === 401) { sesionVencida(); return; }
+      resultado('error', 'No se pudo eliminar', 'Revisa la conexión e inténtalo otra vez.');
+    });
+  }
+  function eventosHistorial() {
+    $('#lista-historial').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-historial]');
+      if (!b) { return; }
+      var id = b.getAttribute('data-id'), x = hist.listados.filter(function (l) { return l.id === id; })[0];
+      if (!x) { return; }
+      if (b.getAttribute('data-historial') === 'abrir') {
+        sesionGuardar('abrir', id);                          // el editador lo abre al llegar (app.js → abrirPedidoDesdeAdmin)
+        window.location.href = '../';
+        return;
+      }
+      var t = totalesDe(x), a = autorDe(x);
+      preguntar({
+        titulo: '¿Eliminar este listado del historial?',
+        texto: 'El del ' + fechaCorta(x.fecha) + ' (' + plural(t.reservas, 'reserva', 'reservas') + (a ? ', de ' + a : '') + '). Se borra también de la nube.',
+        si: 'Sí, eliminar'
+      }).then(function (si) { if (si) { return borrarHistorial([id], false, 'Listado eliminado del historial.'); } });
+    });
+    $('#historial-filtro').addEventListener('change', function () { hist.filtro = this.value; pintarHistorial(); });
+    // «toggle» no burbujea: se escucha en la captura (se recuerda qué días abrió o cerró)
+    $('#lista-historial').addEventListener('toggle', function (e) {
+      var d = e.target && e.target.getAttribute && e.target.getAttribute('data-dia');
+      if (d) { hist.abiertos[d] = e.target.open; }
+    }, true);
+    $('#btn-borrar-historial').addEventListener('click', function () {
+      var n = hist.listados.length;
+      preguntar({
+        titulo: '¿Eliminar todo el historial?',
+        texto: (n === 1 ? 'El listado guardado' : 'Los ' + n + ' listados guardados') + ' de TODOS los usuarios, en la nube.',
+        si: 'Sí, eliminar todo'
+      }).then(function (si) { if (si) { return borrarHistorial([], true, 'Historial eliminado.'); } });
+    });
+    $('#btn-actualizar-historial').addEventListener('click', function () {
+      var b = this; b.disabled = true;
+      cargarHistorial().then(function () {
+        resultado('ok', '¡Historial al día!', 'Ya ves los últimos listados de todos los equipos.');
+      }, function () {
+        resultado('error', 'No se pudo actualizar', 'Revisa la conexión e inténtalo otra vez.');
+      }).then(function () { b.disabled = false; });
+    });
+  }
+
+  /* ================================================================
    * 11) QUIÉN HIZO QUÉ, POR DÍA (v1.21)
    *     act.dias = [{ dia: 'AAAA-MM-DD', n }] (de la nube) · act.cache[dia] = lo de ese día (se trae al abrirlo)
    *     act.abiertos[dia] = true/false (lo que tocó la persona; si no ha tocado, abierto solo el más reciente)
@@ -810,7 +957,7 @@
     tRampa = setInterval(paso, 40);
   }
   function eventos() {
-    eventosTema(); eventosVentanitas(); eventosSesion(); eventosActividad();
+    eventosTema(); eventosVentanitas(); eventosSesion(); eventosActividad(); eventosHistorial();
     $('#form-entrar').addEventListener('submit', function (e) { e.preventDefault(); entrar(); });
     ['keydown', 'keyup'].forEach(function (ev) {
       $('#e-clave').addEventListener(ev, function (e) { if (e.getModifierState) { $('#e-mayus').hidden = !e.getModifierState('CapsLock'); } });
