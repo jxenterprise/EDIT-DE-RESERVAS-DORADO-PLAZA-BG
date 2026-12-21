@@ -59,6 +59,7 @@
     marcoFuera: 28.8, marcoDentro: 33.12,       // doble marco de la hoja
     x0: 50.4, x1: 561.6,                        // borde izquierdo y derecho del contenido (511.2 de ancho)
     logoX: 50.4, logoY: 49.8, logoAncho: 123,
+    logoBajaGorro: 5.4,                         // v2.4: con el gorro de Navidad el logo baja un poquito, para no pisar el marco
     tituloX: 191.4, tituloY: 86.8, tituloTam: 21,
     subY: 100.8, subTam: 10,
     fechaY: 116.6, fechaTam: 11,                // v1.10: sube un poco para que quepan las dos líneas de impresión
@@ -86,6 +87,7 @@
   /* v2.3: con la columna «PERSONAS» (también suman 511.2) */
   var COLUMNAS_PERS_SIN_CASILLA = { reserva: 104, hab: 56, personas: 74, agencia: 136, titular: 141.2, casilla: 0 };
   var COLUMNAS_PERS_CON_CASILLA = { reserva: 90, hab: 52, personas: 67, agencia: 129, titular: 135.2, casilla: 38 };
+  var LOGO_RUEDA = { cx: 499, cy: 238.8, ancho: 460.5 };   // la rueda del logo, en las medidas de logo-vector.js
   var PADDING = 7;                              // espacio entre el borde de la celda y el texto
 
   /* ================================================================
@@ -256,7 +258,12 @@
       /* encabezado (solo en la primera página) */
       var yTabla = M.tablaY2;
       if (np === 0) {
-        o.push({ k: 'logo', x: M.logoX, y: M.logoY, w: M.logoAncho });
+        var conGorro = !!(datos.navidad && NAVIDAD && NAVIDAD.gorroHoja), yLogo = M.logoY + (conGorro ? M.logoBajaGorro : 0);
+        o.push({ k: 'logo', x: M.logoX, y: yLogo, w: M.logoAncho });
+        if (conGorro) {                                      // v2.4: gorro de Navidad en la rueda del logo (el logo no cambia de tamaño)
+          var kl = M.logoAncho / LOGO.ancho;
+          o = o.concat(NAVIDAD.gorroHoja(M.logoX + LOGO_RUEDA.cx * kl, yLogo + LOGO_RUEDA.cy * kl, LOGO_RUEDA.ancho * kl));
+        }
         o.push({ k: 'txt', x: M.tituloX, y: M.tituloY, t: TEXTOS.titulo, z: M.tituloTam, b: 1, c: COLOR.tinta, a: 'i' });
         o.push({ k: 'txt', x: M.tituloX, y: M.subY, t: imprimible(TEXTOS.subtitulo), z: M.subTam, b: 0, c: COLOR.bronce, a: 'i' });
         o.push({ k: 'txt', x: M.tituloX, y: M.fechaY, t: imprimible(TEXTOS.fecha + (datos.fecha || '')), z: M.fechaTam, b: 1, c: COLOR.tinta, a: 'i' });

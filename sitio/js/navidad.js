@@ -163,6 +163,35 @@
     return guardadas;
   }
 
+  /* ---------- el gorro del logo DE LA HOJA (v2.4, JX: «agregarle igualmente el gorro al logo también ahí en el pdf») ----------
+     Es el MISMO dibujo de index.html (.encabezado__gorro), con colores lisos (sin degradados) para que salga igual en el
+     PDF. Si se cambia el dibujo allá, cambiarlo aquí. Sus medidas son las del logo de la página: rueda con centro en
+     (600, 287) y 553 de ancho. */
+  var GORRO = [
+    ['M432 78C446-40 512-150 622-168C742-186 838-110 866 14C870 34 842 44 832 26C806-20 776-42 742-46C760-10 768 34 770 78C670 34 530 34 432 78Z', '#CB2C34', '#8E1720', 4],
+    ['M742-46C716-64 684-70 654-62M640 20C652-20 646-52 628-84', '', '#A31D26', 9],
+    ['M486 20C500-48 540-108 600-128', '', '#E8686D', 12],
+    ['M424 62C530 4 672 4 778 62C806 78 812 104 800 122C788 140 764 142 744 130C656 82 546 82 458 130C438 142 414 140 402 122C390 104 396 78 424 62Z', '#FFFFFF', '#A9BAC5', 6],
+    ['M452 92C470 82 488 75 506 70M566 56C590 53 614 53 636 56M694 70C712 75 730 82 746 91', '', '#C5D2DA', 8],
+    ['M901 44C901 69 881 89 856 89C831 89 811 69 811 44C811 19 831-1 856-1C881-1 901 19 901 44Z', '#FFFFFF', '#A9BAC5', 6],
+    ['M836 34C842 24 852 20 862 21M844 62C854 68 866 67 874 60', '', '#C5D2DA', 7]
+  ];
+  var GORRO_TAM = 1;                                         // 1 = la misma proporción que en la página
+  /** cx, cy = centro de la rueda del logo en la hoja; anchoRueda = cuánto mide de lado a lado. Devuelve «trazos». */
+  function gorroHoja(cx, cy, anchoRueda) {
+    var base = anchoRueda / 553, k = base * GORRO_TAM, giro = -13 * Math.PI / 180, c = Math.cos(giro), s = Math.sin(giro);
+    return GORRO.map(function (g) {
+      var i = 0, x = 0;
+      var d = g[0].replace(/-/g, ' -').replace(/([MCZ])\s*/g, '$1').replace(/-?\d+/g, function (v) {
+        if (i++ % 2 === 0) { x = +v; return '#'; }
+        // se achica desde el borde blanco (600, 70), que es lo que se apoya en la rueda; después se ladea alrededor del centro
+        var px = (x - 600) * k, py = (+v - 70) * k + (70 - 287) * base;
+        return n(cx + px * c - py * s) + ' ' + n(cy + px * s + py * c);
+      }).replace(/# +/g, '');
+      return { k: 'trazo', d: d, f: g[1], s: g[2], g: Math.round(g[3] * k * 100) / 100 };
+    });
+  }
+
   /* ---------- el gorro del logo (solo en la página; se revisa cada minuto por si pasa la medianoche con ella abierta) ---------- */
   function hoyColombia() { return new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10); }
   function gorro() {
@@ -247,7 +276,7 @@
   }
   if (raiz.document && raiz.document.documentElement) { gorro(); gorroCarga(); papaNoel(); raiz.setInterval(gorro, 60000); }
 
-  var API = { activa: activa, ordenes: ordenes, DESDE: DESDE, HASTA: HASTA };
+  var API = { activa: activa, ordenes: ordenes, gorroHoja: gorroHoja, DESDE: DESDE, HASTA: HASTA };
   raiz.NavidadHoja = API;
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; }
 })(typeof window !== 'undefined' ? window : globalThis);
