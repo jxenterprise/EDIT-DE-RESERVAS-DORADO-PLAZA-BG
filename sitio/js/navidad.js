@@ -19,8 +19,12 @@
  *  Para otra Navidad: cambiar DESDE y HASTA (zona editable). Para quitarla del todo:
  *  borrar este archivo y su <script> en index.html (la hoja funciona igual sin él).
  *
- *  Todo va en las dos franjas de los lados: entre 12 y 48 puntos del borde (la tabla
+ *  Todo va en las dos franjas de los lados: entre 16 y 46 puntos del borde (la tabla
  *  empieza en 50.4; las impresoras no pintan los primeros ~12 puntos del papel).
+ *  v2.5 (JX: «está muy ancho… más delgado, no menos visible, pero que no interrumpa la
+ *  visualización de la hoja»): antes iba de 12 a 48. Después: «un poco más gordito, pero no
+ *  como antes… y agrégale más bolas o más cosas de Navidad» y «a la última S de RESERVAS el
+ *  mismo gorro, de su mismo ancho» (gorroHoja, lo pone hoja.js en el título).
  *  Son figuras en vectores («trazo»: solo M, L, C y Z, separados por espacios), las
  *  mismas para la pantalla y para el PDF. El lado derecho es el espejo del izquierdo.
  *
@@ -43,12 +47,15 @@
   /* ---------- figuras (cada una agrega «trazos» a la lista) ---------- */
   var ANCHO = 612, espejo = false, lista = [];
   function n(v) { return String(Math.round(v * 100) / 100); }
-  function px(x) { return n(espejo ? ANCHO - x : x); }
-  function P(x, y) { return px(x) + ' ' + n(y); }
+  /* v2.5: tamaño de la figura que se está dibujando (1 = el del dibujo) y el punto desde el que se achica */
+  var esc = 1, ox = 0, oy = 0;
+  function conTamano(t, x, y, dibuja) { esc = t; ox = x; oy = y; dibuja(); esc = 1; }
+  function px(x) { x = ox + (x - ox) * esc; return n(espejo ? ANCHO - x : x); }
+  function P(x, y) { return px(x) + ' ' + n(oy + (y - oy) * esc); }
   function M(x, y) { return 'M' + P(x, y); }
   function L(x, y) { return 'L' + P(x, y); }
   function C(a, b, c, d, e, f) { return 'C' + P(a, b) + ' ' + P(c, d) + ' ' + P(e, f); }
-  function pinta(d, relleno, borde, grueso) { lista.push({ k: 'trazo', d: d, f: relleno || '', s: borde || '', g: grueso || 0 }); }
+  function pinta(d, relleno, borde, grueso) { lista.push({ k: 'trazo', d: d, f: relleno || '', s: borde || '', g: Math.round((grueso || 0) * esc * 100) / 100 }); }
   function ovalo(x, y, rx, ry) {
     var a = rx * 0.5523, b = ry * 0.5523;
     return M(x + rx, y) + C(x + rx, y + b, x + a, y + ry, x, y + ry) + C(x - a, y + ry, x - rx, y + b, x - rx, y) +
@@ -81,26 +88,26 @@
   }
 
   /* ---------- guirnalda: una rama que baja ondulando, con cinta dorada, bolas y luces ---------- */
-  var EJE = 29, ONDA = 4.2, LARGO = 118;                     // centro (sobre el marco), cuánto ondula y cada cuánto
+  var EJE = 31, ONDA = 2.6, LARGO = 118;                      // centro (sobre el marco), cuánto ondula y cada cuánto
   function ramaX(y) { return EJE + ONDA * Math.sin(y / LARGO * 2 * Math.PI); }
   function guirnalda(y0, y1) {
     var cuerpo = '', y, i = 0, hojas = ['', '', ''], cinta = '';
     for (y = y0; y <= y1; y += 6) { cuerpo += (y === y0 ? M : L)(ramaX(y), y); }
-    pinta(cuerpo, '', COLOR.verde1, 5);
+    pinta(cuerpo, '', COLOR.verde1, 3.5);
     for (y = y0; y <= y1; y += 1.9) {                        // agujitas a los dos lados, con largo y ángulo algo distintos
-      var lado = i % 2 ? 1 : -1, largo = 6.3 + 1.9 * Math.sin(i * 2.4), sube = 3.1 + 1.6 * Math.cos(i * 1.7), x = ramaX(y);
+      var lado = i % 2 ? 1 : -1, largo = 4.7 + 1.3 * Math.sin(i * 2.4), sube = 2.7 + 1.2 * Math.cos(i * 1.7), x = ramaX(y);
       hojas[i % 3] += M(x, y) + L(x + lado * largo, y + sube);
       i += 1;
     }
-    pinta(hojas[0], '', COLOR.verde1, 1.15); pinta(hojas[1], '', COLOR.verde2, 1.15); pinta(hojas[2], '', COLOR.verde3, 0.95);
-    for (y = y0 + 4; y <= y1 - 4; y += 3) { cinta += (cinta ? L : M)(ramaX(y) + 4.6 * Math.sin(y / 34 * 2 * Math.PI), y); }
-    pinta(cinta, '', COLOR.oro, 1.3);
+    pinta(hojas[0], '', COLOR.verde1, 1.05); pinta(hojas[1], '', COLOR.verde2, 1.05); pinta(hojas[2], '', COLOR.verde3, 0.88);
+    for (y = y0 + 4; y <= y1 - 4; y += 3) { cinta += (cinta ? L : M)(ramaX(y) + 3.2 * Math.sin(y / 34 * 2 * Math.PI), y); }
+    pinta(cinta, '', COLOR.oro, 1.1);
   }
   function luces(y0, y1) {
     var c = ['#FFD84D', '#F0524F', '#5BB0F0', '#FFD84D', '#FFFFFF'], i = 0;
     for (var y = y0; y <= y1; y += 13.5) {
-      var x = ramaX(y) + (i % 2 ? 5.4 : -5.4);
-      pinta(ovalo(x, y, 1.35, 1.9), c[i % c.length], COLOR.verde1, 0.3); i += 1;
+      var x = ramaX(y) + (i % 2 ? 4.1 : -4.1);
+      pinta(ovalo(x, y, 1.2, 1.65), c[i % c.length], COLOR.verde1, 0.3); i += 1;
     }
   }
 
@@ -137,24 +144,69 @@
     });
     pinta(estrella(x, y - 49.5, 5), COLOR.oro, COLOR.oro2, 0.4);
   }
+  /* v2.5: más cositas (x, y = el centro; miden unos 14 a 18 puntos y se achican con conTamano) */
+  function baston(x, y) {
+    var d = M(x - 4, y + 11) + L(x - 4, y - 4) + C(x - 4, y - 12.5, x + 6, y - 12.5, x + 6, y - 4) + L(x + 6, y - 2.4);
+    pinta(d, '', COLOR.rojo2, 5.8); pinta(d, '', COLOR.blanco, 4.6);
+    pinta([10, 5.4, 0.8, -3.8].map(function (h) { return M(x - 5.7, y + h + 1.3) + L(x - 2.3, y + h - 1.3); }).join('') +
+      M(x - 2.4, y - 11.6) + L(x - 0.6, y - 8.2) + M(x + 3.6, y - 11.2) + L(x + 2.6, y - 7.8) + M(x + 7.6, y - 6.2) + L(x + 4.6, y - 4.8), '', COLOR.rojo, 2);
+  }
+  function regalo(x, y, caja, borde, cinta) {
+    pinta(M(x - 7, y - 4) + L(x + 7, y - 4) + L(x + 7, y + 8) + L(x - 7, y + 8) + 'Z', caja, borde, 0.7);
+    pinta(M(x - 8, y - 6) + L(x + 8, y - 6) + L(x + 8, y - 2.4) + L(x - 8, y - 2.4) + 'Z', caja, borde, 0.7);
+    pinta(M(x - 1.4, y - 6) + L(x + 1.4, y - 6) + L(x + 1.4, y + 8) + L(x - 1.4, y + 8) + 'Z', cinta);
+    [-1, 1].forEach(function (s) { pinta(M(x, y - 6) + C(x + s * 2, y - 12, x + s * 8, y - 12, x + s * 6.4, y - 7.6) + C(x + s * 5, y - 5.6, x + s * 2, y - 6, x, y - 6) + 'Z', cinta, borde, 0.5); });
+  }
+  function campana(x, y) {
+    pinta(ovalo(x, y + 8.6, 2.3, 2.3), COLOR.oro2);
+    pinta(M(x - 8.5, y + 7) + C(x - 5, y + 4, x - 6.4, y - 7.5, x, y - 7.5) + C(x + 6.4, y - 7.5, x + 5, y + 4, x + 8.5, y + 7) + 'Z', COLOR.oro, COLOR.oro2, 0.8);
+    pinta(M(x - 3.4, y + 3.6) + C(x - 2.8, y - 1, x - 2.4, y - 3.6, x - 0.6, y - 5), '', '#FBE3A6', 1.3);
+    [-1, 1].forEach(function (s) { pinta(M(x, y - 8) + C(x + s * 2.4, y - 13, x + s * 9, y - 12.4, x + s * 7, y - 7.6) + C(x + s * 5.6, y - 5.4, x + s * 2.4, y - 6.4, x, y - 8) + 'Z', COLOR.rojo, COLOR.rojo2, 0.5); });
+    pinta(ovalo(x, y - 8, 1.7, 1.7), COLOR.rojo2);
+  }
+  function galleta(x, y) {                                   // muñequito de jengibre
+    var d = M(x, y - 1) + L(x, y + 3) + M(x - 6.4, y - 1.6) + L(x + 6.4, y - 1.6) + M(x, y + 3) + L(x - 3.8, y + 10) + M(x, y + 3) + L(x + 3.8, y + 10);
+    pinta(d, '', '#7E4A1D', 6.2); pinta(ovalo(x, y - 8.4, 5.2, 5), '#B9743A', '#7E4A1D', 0.8); pinta(d, '', '#B9743A', 4.7);
+    pinta(M(x - 2.2, y - 6.8) + C(x - 1, y - 5.2, x + 1, y - 5.2, x + 2.2, y - 6.8) + M(x - 7.4, y - 3.4) + L(x - 7.4, y + 0.2) + M(x + 7.4, y - 3.4) + L(x + 7.4, y + 0.2) +
+      M(x - 6, y + 9.6) + L(x - 2.8, y + 11.2) + M(x + 6, y + 9.6) + L(x + 2.8, y + 11.2), '', COLOR.blanco, 0.9);
+    pinta(ovalo(x - 1.9, y - 9.4, 0.8, 0.8) + ovalo(x + 1.9, y - 9.4, 0.8, 0.8), '#3A200C');
+    pinta(ovalo(x, y - 1, 0.95, 0.95) + ovalo(x, y + 2.6, 0.95, 0.95), COLOR.rojo);
+  }
+  function acebo(x, y) {                                     // dos hojas y tres frutas rojas
+    [-1, 1].forEach(function (s) {
+      pinta(M(x, y) + C(x + s * 2, y - 5, x + s * 3.6, y - 2.6, x + s * 4.4, y - 5.6) + C(x + s * 6, y - 3.4, x + s * 7.4, y - 5, x + s * 9.6, y - 4.4) +
+        C(x + s * 8.4, y - 2.4, x + s * 9, y - 0.6, x + s * 6.4, y - 0.4) + C(x + s * 5.4, y + 1.6, x + s * 3, y + 0.6, x, y) + 'Z', COLOR.verde2, COLOR.verde1, 0.6);
+    });
+    [[-1.8, 0.4], [1.9, 0.5], [0, 3.2]].forEach(function (b) { pinta(ovalo(x + b[0], y + b[1], 2, 2), COLOR.rojo, COLOR.rojo2, 0.4); });
+  }
   function nieveSuelo(y) {
     pinta(M(12, y + 9) + C(12, y + 1, 17, y - 2.4, 23, y - 0.6) + C(27, y - 4, 35, y - 4, 38, y - 0.4) + C(43, y - 2, 48, y + 2, 48, y + 9) + 'Z', COLOR.nieve, COLOR.borde, 0.6);
   }
 
   function lado(derecho) {
     espejo = derecho;
-    guirnalda(46, 703);
-    luces(66, 692);
-    /* bolas en las curvas; las medias tapan un pedazo de rama */
-    [[104, 'rojo'], [148, 'oro'], [192, 'azul'], [300, 'oro'], [344, 'rojo'], [388, 'azul'], [500, 'rojo'], [544, 'oro'], [588, 'azul'], [632, 'rojo'], [672, 'oro']].forEach(function (b, i) {
-      bola(ramaX(b[0]) + (i % 2 ? 4 : -4), b[0], 5, COLOR[b[1]], COLOR[b[1] + '2']);
+    guirnalda(44, 716);
+    luces(64, 712);
+    /* bolas (algunas en parejas), y entre ellas las figuras; de arriba abajo */
+    [[78, 'oro', -2.6], [104, 'rojo', 2.8], [110.5, 'azul', -2.8], [160, 'rojo', -2.6], [166.5, 'oro', 2.8], [208, 'azul', 2.6], [272, 'rojo', 2.8], [278.5, 'oro', -2.6],
+      [334, 'azul', -2.6], [340.5, 'rojo', 2.8], [402, 'oro', 2.6], [468, 'azul', 2.8], [474.5, 'rojo', -2.6], [530, 'oro', -2.6], [536.5, 'azul', 2.8],
+      [592, 'rojo', 2.6], [598.5, 'oro', -2.6], [652, 'azul', -2.6], [658.5, 'rojo', 2.8], [704, 'oro', 2.4]].forEach(function (b) {
+      bola(ramaX(b[0]) + b[2], b[0], 3.7, COLOR[b[1]], COLOR[b[1] + '2']);
     });
-    media(26, 226);
-    media(26, 424);
-    lazo(29, 42);
-    [[17, 84, 4], [42.5, 107, 4.2], [16.4, 170, 4.4], [42.6, 212, 3.8], [16.6, 284, 4], [43, 322, 4.4], [16.4, 366, 4.4], [42.6, 408, 3.8], [16.6, 480, 4], [43, 522, 4.4], [16.4, 566, 4.4], [43, 610, 4.2], [16.6, 652, 4]].forEach(function (c) { copo(c[0], c[1], c[2]); });
-    nieveSuelo(758);
-    arbol(30, 759);
+    function pon(y, t, figura) { conTamano(t, EJE, y, function () { figura(EJE, y); }); }
+    pon(133, 0.8, baston);
+    pon(188, 0.86, function (x, y) { pinta(estrella(x, y, 8.4), COLOR.oro, COLOR.oro2, 0.7); });
+    pon(305, 0.82, function (x, y) { regalo(x, y, COLOR.rojo, COLOR.rojo2, COLOR.oro); });
+    pon(370, 0.84, galleta);
+    pon(500, 0.84, campana);
+    pon(564, 0.8, baston);
+    pon(625, 0.82, function (x, y) { regalo(x, y, COLOR.azul, COLOR.azul2, '#FFE08A'); });
+    pon(682, 0.86, acebo);
+    [228, 424].forEach(function (y) { conTamano(0.8, 28.6, y, function () { media(28.6, y); }); });
+    conTamano(0.76, EJE, 42, function () { lazo(EJE, 42); });
+    [[0, 90, 4], [1, 122, 4], [0, 147, 4], [1, 184, 3.8], [0, 214, 4], [1, 262, 4], [0, 292, 4], [1, 322, 4], [0, 356, 4], [1, 388, 4], [0, 414, 3.8], [1, 458, 4], [0, 488, 4], [1, 518, 4],
+      [0, 552, 4], [1, 582, 4], [0, 612, 4], [1, 641, 4], [0, 672, 4], [1, 696, 3.8]].forEach(function (c) { copo(c[0] ? 42.4 : 19.8, c[1], c[2] * 0.7); });   // 0 = lado de afuera · 1 = lado de la tabla
+    conTamano(0.76, 30, 764, function () { nieveSuelo(758); arbol(30, 759); });
   }
   var guardadas = null;
   /** Las figuras de los dos lados (se calculan una sola vez; todas las páginas llevan las mismas). */
@@ -176,6 +228,12 @@
     ['M901 44C901 69 881 89 856 89C831 89 811 69 811 44C811 19 831-1 856-1C881-1 901 19 901 44Z', '#FFFFFF', '#A9BAC5', 6],
     ['M836 34C842 24 852 20 862 21M844 62C854 68 866 67 874 60', '', '#C5D2DA', 7]
   ];
+  var GORRO_ANCHO = 406;                                     // de punta a punta del borde blanco (para ponerlo «del mismo ancho» que una letra)
+  /** Gorro del ancho de una letra: cx = centro de la letra, arriba = donde empieza, ancho = lo que mide (v2.5, la última S de RESERVAS). */
+  function gorroLetra(cx, arriba, ancho) {
+    var base = ancho / GORRO_ANCHO;                          // se despeja el centro de la «rueda» para que el borde blanco se apoye en la letra
+    return gorroHoja(cx + 48.8 * base, arriba + 211.4 * base, 553 * base);
+  }
   var GORRO_TAM = 1;                                         // 1 = la misma proporción que en la página
   /** cx, cy = centro de la rueda del logo en la hoja; anchoRueda = cuánto mide de lado a lado. Devuelve «trazos». */
   function gorroHoja(cx, cy, anchoRueda) {
@@ -188,7 +246,7 @@
         var px = (x - 600) * k, py = (+v - 70) * k + (70 - 287) * base;
         return n(cx + px * c - py * s) + ' ' + n(cy + px * s + py * c);
       }).replace(/# +/g, '');
-      return { k: 'trazo', d: d, f: g[1], s: g[2], g: Math.round(g[3] * k * 100) / 100 };
+      return { k: 'trazo', d: d, f: g[1], s: g[2], g: Math.round(Math.max(g[3] * k, 0.28) * 100) / 100 };   // 0.28: que el borde blanco se note también en el gorro chiquito
     });
   }
 
@@ -276,7 +334,7 @@
   }
   if (raiz.document && raiz.document.documentElement) { gorro(); gorroCarga(); papaNoel(); raiz.setInterval(gorro, 60000); }
 
-  var API = { activa: activa, ordenes: ordenes, gorroHoja: gorroHoja, DESDE: DESDE, HASTA: HASTA };
+  var API = { activa: activa, ordenes: ordenes, gorroHoja: gorroHoja, gorroLetra: gorroLetra, DESDE: DESDE, HASTA: HASTA };
   raiz.NavidadHoja = API;
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; }
 })(typeof window !== 'undefined' ? window : globalThis);

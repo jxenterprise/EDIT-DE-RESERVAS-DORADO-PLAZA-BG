@@ -265,6 +265,10 @@
           o = o.concat(NAVIDAD.gorroHoja(M.logoX + LOGO_RUEDA.cx * kl, yLogo + LOGO_RUEDA.cy * kl, LOGO_RUEDA.ancho * kl));
         }
         o.push({ k: 'txt', x: M.tituloX, y: M.tituloY, t: TEXTOS.titulo, z: M.tituloTam, b: 1, c: COLOR.tinta, a: 'i' });
+        if (conGorro) {                                      // v2.5 (JX): el mismo gorro, chiquito, en la última letra del título («…RESERVAS»), de su mismo ancho
+          var hasta = ancho(TEXTOS.titulo, M.tituloTam, true), letra = ancho(TEXTOS.titulo.slice(-1), M.tituloTam, true);
+          o = o.concat(NAVIDAD.gorroLetra(M.tituloX + hasta - letra / 2, M.tituloY - M.tituloTam * 0.765, letra * 0.96));
+        }
         o.push({ k: 'txt', x: M.tituloX, y: M.subY, t: imprimible(TEXTOS.subtitulo), z: M.subTam, b: 0, c: COLOR.bronce, a: 'i' });
         o.push({ k: 'txt', x: M.tituloX, y: M.fechaY, t: imprimible(TEXTOS.fecha + (datos.fecha || '')), z: M.fechaTam, b: 1, c: COLOR.tinta, a: 'i' });
         if (datos.impreso) { o.push({ k: 'txt', x: M.tituloX, y: M.impresoY, t: imprimible(TEXTOS.impreso + datos.impreso), z: M.impresoTam, b: 0, c: COLOR.gris, a: 'i' }); }

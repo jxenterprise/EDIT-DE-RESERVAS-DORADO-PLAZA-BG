@@ -6,7 +6,7 @@ Subes el Excel de llegadas que descargas de la extranet y el editador lo limpia,
 
 🔗 **Ábrelo aquí:** <https://editador-reservas-doradoplaza-bg.pages.dev>
 
-🏷️ **Versión actual: v2.4** · 20 dic 2026, 11:08 p. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
+🏷️ **Versión actual: v2.5** · 20 dic 2026, 11:19 p. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
 
 | Antes (a mano) | Con el editador |
 |---|---|
@@ -345,6 +345,7 @@ En la página, debajo del logo, se ve **solo el número de la versión** con «v
 
 | Versión | Fecha y hora | Qué cambió |
 |---|---|---|
+| **v2.5** | 20 dic 2026, 11:19 p. m. | **Adorno de Navidad de la hoja más delgado y con más cosas** (JX: «está muy ancho… que no interrumpa la visualización de la hoja» y «agrégale más bolas o más cosas de Navidad»): bastones, regalos, campana, estrella, muñequito de jengibre, acebo y casi el doble de bolas, sin tocar la tabla. **Gorrito en la última «S» de «LISTADO DE RESERVAS»**, del ancho de la letra. Se quita solo después del 2 de enero de 2027. |
 | **v2.4** | 20 dic 2026, 11:08 p. m. | JX: «agregarle igualmente el gorro al logo también ahí en el PDF». El **logo de la hoja** lleva el mismo gorro de Navidad (pantalla, impresora y PDF), con el logo del mismo tamaño. También se quita solo después del 2 de enero de 2027. |
 | **v2.3** | 20 dic 2026, 11:03 p. m. | **Personas por reserva** (pedido de JX): la hoja trae la columna **PERSONAS** (total y, debajo, adultos y niños), sumada de las columnas «Adultos» y «Niños» del Excel, y la caja de abajo dice **HABITACIONES · PERSONAS · RESERVAS** con el detalle. También en el Resumen, en la lista y en «Corregir reserva». **Navidad hasta el 2 de enero de 2027, y se quita sola:** guirnalda con luces, bolas, medias, copos y arbolitos **a los lados de la hoja** (pantalla, impresora y PDF), **gorrito** en el logo y en la última «A» de PLAZA de la pantalla de carga, y **Papá Noel con su reno** corriendo de 0 a 100 %. Arreglo: las letras que la extranet manda como código (`CABA&Ntilde;AS`) salen bien (`CABAÑAS`). |
 | **v2.2** | 20 dic 2026, 12:56 a. m. | **El historial solo lo ve el administrador, en `/admin`** (JX: «ese historial solo lo pueda ver yo… ni siquiera la Líder de Recepción»): ya no sale abajo en el editador para nadie (tampoco sin la nube). En **Administración** está la sección **Historial**: por día, con «Ver el historial de» (una persona), y en cada listado **Abrir** (te lleva al editador con ese listado en pantalla para reimprimirlo o bajar el PDF) y **Borrar** (con «Deshacer»); al final «Borrar todo el historial». La Líder ya no ve ni corrige listados de otros. «Guardar y hacer otro» dice «¡Listado guardado!». **Modo noche negro de verdad** (JX: «un negro verdadero con ese mismo color dorado… negro negro fuerte»): fondo negro puro, tarjetas casi negras, líneas en dorado oscuro, sin el granito café que lo hacía ver opaco; el dorado y las letras no cambian y la hoja sigue en papel blanco. |
