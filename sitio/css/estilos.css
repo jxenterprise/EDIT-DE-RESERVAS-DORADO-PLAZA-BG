@@ -185,6 +185,35 @@ strong { color: var(--texto-fuerte); }
   padding: calc(24px + env(safe-area-inset-top, 0px)) calc(16px + var(--der)) 6px calc(16px + var(--izq));
 }
 .encabezado__logo { width: clamp(210px, 64vw, 290px); height: auto; }
+/* v2.3 (JX): gorro de Navidad sobre la rueda del logo. Solo con html.navidad (la pone js/navidad.js hasta el 2 de enero de 2027);
+   el margen de arriba es el espacio del gorro, para que no se corte. */
+.encabezado__marca { position: relative; }
+.encabezado__gorro { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; }
+html.navidad .encabezado__marca { margin-top: clamp(24px, 9vw, 42px); }
+html.navidad .encabezado__gorro { display: block; }
+.dpl-marca { overflow: visible; }
+.dpl-gorro { display: none; }                                    /* el pequeñito de la última «A» de la pantalla de carga */
+html.navidad .dpl-gorro { display: block; }
+/* Papá Noel y su reno: corren debajo de la barra de la pantalla de carga con el mismo % (js/navidad.js → papaNoel).
+   .papanoel__corre mide «todo el camino menos el trineo»: así translateX(100%) lo deja justo en la meta. */
+.dpl-estado { position: relative; }
+.papanoel { display: none; position: absolute; top: calc(100% + 12px); left: 50%; width: min(340px, calc(100vw - 48px)); margin-left: calc(min(340px, 100vw - 48px) / -2); --trineo: 118px; }
+html.navidad .papanoel { display: block; }
+.papanoel__corre { width: calc(100% - var(--trineo)); will-change: transform; }
+.papanoel__dibujo { width: var(--trineo); max-width: none; height: auto; overflow: visible; }
+.papanoel__nieve { height: 5px; margin-top: -4px; border-radius: 5px; background: linear-gradient(90deg, rgba(216, 232, 242, 0), #D8E8F2 14%, #EEF6FB 50%, #D8E8F2 86%, rgba(216, 232, 242, 0)); }
+.papanoel__pata { transform-box: fill-box; transform-origin: 50% 0; }
+@media (max-width: 340px) { .papanoel { --trineo: 96px; } }
+@media (max-height: 430px) { .papanoel { top: calc(100% + 2px); --trineo: 84px; } html.navidad .dpl-contenido { padding-top: 6px; padding-bottom: 58px; } }   /* celular acostado: que quepa */
+@media (prefers-reduced-motion: no-preference) {
+  .papanoel__trineo { animation: trineo-brinca .52s ease-in-out infinite alternate; }
+  .papanoel__reno { animation: reno-brinca .26s ease-in-out infinite alternate; }
+  .papanoel__pata--a, .papanoel__pata--c { animation: reno-pata .26s ease-in-out infinite alternate; }
+  .papanoel__pata--b, .papanoel__pata--d { animation: reno-pata .26s ease-in-out infinite alternate-reverse; }
+}
+@keyframes trineo-brinca { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes reno-brinca { from { transform: translateY(1px); } to { transform: translateY(-4px); } }
+@keyframes reno-pata { from { transform: rotate(-20deg); } to { transform: rotate(24deg); } }
 /* Versión bajo el logo: pastilla discreta en dorado, SOLO el número (v1.4; la fecha y la hora van en CLAUDE.md) */
 .encabezado__version {
   margin-top: 10px; padding: 2px 9px; border-radius: 999px;
@@ -273,6 +302,7 @@ input:focus, select:focus { border-color: var(--oro); box-shadow: 0 0 0 4px rgba
 .campo__error { margin: -4px 0 12px; font-size: 14px; font-weight: 600; color: var(--error); }
 .fila { display: grid; gap: 0 10px; grid-template-columns: 1fr; }
 .fila--2 { grid-template-columns: minmax(0, 1fr) 104px; }
+.fila--mitad { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }   /* v2.3: Adultos | Niños */
 
 /* ---------- 6. Botones ---------- */
 .boton {
@@ -353,6 +383,13 @@ html.hay-hoja .soltar__sub, html.hay-hoja .soltar__nota, html.hay-hoja .pasos { 
 .resumen__total { padding: 10px 6px 12px; border-radius: 14px; background: var(--superficie-2); border: 1px solid var(--linea); }
 .resumen__total strong { display: block; font-size: 40px; line-height: 1.1; font-weight: 800; color: var(--bronce); font-variant-numeric: tabular-nums; }
 .resumen__total span { font-size: 14px; font-weight: 650; color: var(--texto); }
+/* v2.3: con personas son tres. En celular: habitaciones y reservas arriba, y personas a todo el ancho; desde 520 px, las tres en fila */
+.resumen__total small { display: block; margin-top: 2px; font-size: 13px; color: var(--texto-suave); }
+.resumen__totales--tres .resumen__total--pers { grid-column: 1 / -1; grid-row: 2; }
+@media (min-width: 520px) {
+  .resumen__totales--tres { grid-template-columns: 1fr 1fr 1fr; }
+  .resumen__totales--tres .resumen__total--pers { grid-column: auto; grid-row: auto; }
+}
 .resumen__origen { margin: 12px 2px 0; word-break: break-word; }
 .resumen__fecha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--linea); }
 .resumen__fecha .campo { margin: 0; }
@@ -415,6 +452,8 @@ html.hay-hoja .soltar__sub, html.hay-hoja .soltar__nota, html.hay-hoja .pasos { 
 .reserva__cuerpo { display: grid; gap: 1px; min-width: 0; }
 .reserva__cod { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 16px; font-weight: 800; color: var(--texto-fuerte); }
 .reserva__pre { font-size: 12.5px; font-weight: 500; color: var(--texto-suave); }
+.reserva__pers { font-size: 13.5px; color: var(--texto-suave); }   /* v2.3: «17 personas · 14 adultos · 3 niños» */
+.reserva__pers strong { font-weight: 750; color: var(--texto-fuerte); }
 .reserva__ag, .reserva__ti { font-size: 14.5px; color: var(--tinta); overflow-wrap: anywhere; }
 .reserva__ti { color: var(--texto); }
 .reserva__ag small, .reserva__ti small { font-size: 12px; font-weight: 650; color: var(--texto-suave); margin-right: 4px; }

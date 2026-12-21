@@ -13,13 +13,16 @@
  *  Partes: 1 textos y medidas (lo que se puede ajustar) · 2 anchos de las
  *  letras · 3 texto imprimible y renglones · 4 maquetar · 5 SVG · 6 PDF
  *
- *  Usa: window.LogoDoradoVector (js/logo-vector.js).
+ *  Usa: window.LogoDoradoVector (js/logo-vector.js) y, hasta el 2 de enero de 2027,
+ *       window.NavidadHoja (js/navidad.js, v2.3).
  *  Lo usa: js/app.js → Hoja.maquetar(), Hoja.svg(), Hoja.pdf()
  *  Letra: Helvetica en el PDF y Arimo (misma medida de letras) en pantalla.
  * ===================================================================== */
 (function (raiz) {
   'use strict';
 
+  /* v2.3: el adorno de Navidad de los lados (js/navidad.js). Si ese archivo no está, la hoja sale normal. */
+  var NAVIDAD = raiz.NavidadHoja || (typeof require === 'function' && typeof module !== 'undefined' ? require('./navidad.js') : null);
   var LOGO = raiz.LogoDoradoVector || (typeof require === 'function' ? require('./logo-vector.js') : null);
 
   /* ================================================================
@@ -32,9 +35,11 @@
     fecha: 'Reservas del: ',   // v1.10 (JX): la fecha de las reservas (la del Excel), no la de hoy
     impreso: 'Impreso el ',    // v1.10: «Impreso el 21/11/2026, 3:45 p. m.» (momento exacto de imprimir / PDF / compartir)
     por: 'por ',               // v1.10: «por Jx Martínez» (el usuario que entró, o el nombre de la ventanita «¿Quién imprime?»)
-    columnas: { reserva: 'NRO. RESERVA', hab: 'NRO. HAB', agencia: 'AGENCIA', titular: 'TITULAR', casilla: 'LLEGÓ' },
+    columnas: { reserva: 'NRO. RESERVA', hab: 'NRO. HAB', personas: 'PERSONAS', agencia: 'AGENCIA', titular: 'TITULAR', casilla: 'LLEGÓ' },
     totalHab: 'TOTAL DE HABITACIONES: ',
     totalRes: 'TOTAL DE RESERVAS: ',
+    // v2.3 (JX): cuando se saben las personas, la caja dice «HABITACIONES: 12 | PERSONAS: 32 | RESERVAS: 7» y debajo «28 adultos · 4 niños»
+    totalHabCorto: 'HABITACIONES: ', totalPers: 'PERSONAS: ', totalResCorto: 'RESERVAS: ',
     pie: 'Hotel Dorado Plaza Bocagrande · Cartagena de Indias · Recepción',
     pagina: 'Pág. ',
     vacio: 'No hay reservas en el listado.'
@@ -62,6 +67,7 @@
     tablaY: 165.8,                              // primera página (debajo del encabezado)
     tablaY2: 46.8,                              // páginas siguientes: la tabla arranca arriba (sin encabezado)
     totalAlto: 32, totalSepara: 14, totalTam: 11,
+    totalAltoPers: 46, totalDetTam: 9,          // v2.3: con personas la caja tiene dos renglones
     pieY: 747.4, pieTam: 7.5,
     filasHasta: 724.2                           // las filas (y la caja de totales) no bajan de aquí
   };
@@ -77,6 +83,9 @@
      Agencias y titulares muy largos bajan a un segundo renglón (nunca se cortan). */
   var COLUMNAS_SIN_CASILLA = { reserva: 144, hab: 64.8, agencia: 151.2, titular: 151.2, casilla: 0 };
   var COLUMNAS_CON_CASILLA = { reserva: 120, hab: 58, agencia: 143.6, titular: 149.6, casilla: 40 };
+  /* v2.3: con la columna «PERSONAS» (también suman 511.2) */
+  var COLUMNAS_PERS_SIN_CASILLA = { reserva: 104, hab: 56, personas: 74, agencia: 136, titular: 141.2, casilla: 0 };
+  var COLUMNAS_PERS_CON_CASILLA = { reserva: 90, hab: 52, personas: 67, agencia: 129, titular: 135.2, casilla: 38 };
   var PADDING = 7;                              // espacio entre el borde de la celda y el texto
 
   /* ================================================================
@@ -174,7 +183,9 @@
    *    entienden tanto el SVG como el PDF.
    *
    *    datos = { fecha: '16/11/2026', casilla: true, apretar: true,
-   *              filas: [ { cod, hab, ag, ti, pre } ] }   (pre = texto bajo el código)
+   *              filas: [ { cod, hab, ag, ti, pre, adu, nin, pers } ] }   (pre = texto bajo el código)
+   *    adu / nin / pers (v2.3) = adultos, niños y «14 adultos · 3 niños». Si NINGUNA fila trae adu, la columna no sale.
+   *    navidad: true (v2.3) → adorno a los lados (js/navidad.js).
    *    apretar: false → siempre el espaciado del PDF de referencia, aunque ocupe más hojas.
    * ================================================================ */
   function medirFilas(filas, d, col) {
@@ -189,22 +200,29 @@
       var lead = tamCod * 1.1, separa = pre ? d.pre + 1.5 : 0;                                       // separa = del código a «Sin preregistro»
       var hab = f.hab == null ? '—' : String(f.hab), tamHab = d.num;
       while (tamHab > 8 && ancho(hab, tamHab, true) > col.hab - 2 * PADDING) { tamHab -= 0.5; }
+      /* v2.3: personas = el total grande y, debajo, «14 adultos · 3 niños» (mismo dibujo que código + preregistro) */
+      var per = f.adu == null ? '—' : String(f.adu + (f.nin || 0)), perDet = f.adu == null ? '' : imprimible(f.pers || ''), tamPer = d.num, tamPerDet = d.pre;
+      if (col.personas) {
+        while (tamPer > 8 && ancho(per, tamPer, true) > col.personas - 2 * PADDING) { tamPer -= 0.5; }
+        while (tamPerDet > 4.6 && ancho(perDet, tamPerDet, false) > col.personas - 6) { tamPerDet -= 0.2; }
+      }
       var n = Math.max(ag.length, ti.length);
       return {
         cod: codL, tamCod: tamCod, lead: lead, pre: pre, tamPre: tamPre, separa: separa, hab: hab, tamHab: tamHab, ag: ag, ti: ti,
+        per: per, perDet: perDet, tamPer: tamPer, tamPerDet: tamPerDet,
         alto: Math.max(d.fila, n * d.inter + d.rellenoTexto, (codL.length - 1) * lead + separa + tamCod + d.relleno)   // amplia: 29 pt (30 con dos renglones), como el PDF de referencia
       };
     });
   }
   /** Reparte las filas en páginas. La primera página tiene encabezado; las demás arrancan con la tabla. */
-  function repartir(medidas, d) {
+  function repartir(medidas, d, totalAlto) {
     var paginas = [[]], y = M.tablaY + d.banda;
     medidas.forEach(function (m) {
       if (y + m.alto > M.filasHasta && paginas[paginas.length - 1].length) { paginas.push([]); y = M.tablaY2 + d.banda; }
       paginas[paginas.length - 1].push(m); y += m.alto;
     });
     // la caja de totales va después de la última fila; si no cabe, pasa a otra página con la última fila
-    if (y + M.totalSepara + M.totalAlto > M.filasHasta) {
+    if (y + M.totalSepara + totalAlto > M.filasHasta) {
       var ultima = paginas[paginas.length - 1];
       paginas.push(ultima.length > 1 ? [ultima.pop()] : []);
     }
@@ -212,25 +230,29 @@
   }
 
   function maquetar(datos) {
-    var filas = datos.filas || [], col = datos.casilla ? COLUMNAS_CON_CASILLA : COLUMNAS_SIN_CASILLA;
+    var filas = datos.filas || [], conPers = filas.some(function (f) { return f.adu != null; });
+    var col = conPers ? (datos.casilla ? COLUMNAS_PERS_CON_CASILLA : COLUMNAS_PERS_SIN_CASILLA) : (datos.casilla ? COLUMNAS_CON_CASILLA : COLUMNAS_SIN_CASILLA);
+    var totalAlto = conPers ? M.totalAltoPers : M.totalAlto;
     var mejor = null;
     (datos.apretar === false ? DENSIDADES.slice(0, 1) : DENSIDADES).forEach(function (d) {
-      var reparto = repartir(medirFilas(filas, d, col), d);
+      var reparto = repartir(medirFilas(filas, d, col), d, totalAlto);
       if (!mejor || reparto.length < mejor.reparto.length) { mejor = { d: d, reparto: reparto }; }
     });
     var d = mejor.d, total = mejor.reparto.length;
-    var totalHab = 0;
-    filas.forEach(function (f) { totalHab += f.hab || 0; });
+    var totalHab = 0, totalAdu = 0, totalNin = 0;
+    filas.forEach(function (f) { totalHab += f.hab || 0; totalAdu += f.adu || 0; totalNin += f.nin || 0; });
     var ancho0 = M.x1 - M.x0;
 
     // posiciones de las columnas
-    var xr = M.x0, xh = xr + col.reserva, xa = xh + col.hab, xt = xa + col.agencia, xc = xt + col.titular;
+    var xr = M.x0, xh = xr + col.reserva, xp = xh + col.hab, xa = xp + (col.personas || 0), xt = xa + col.agencia, xc = xt + col.titular;
     var antes = 0;
     var paginas = mejor.reparto.map(function (grupo, np) {
       var o = [];
       /* marco doble */
       o.push({ k: 'rect', x: M.marcoFuera, y: M.marcoFuera, w: PAG.ancho - 2 * M.marcoFuera, h: PAG.alto - 2 * M.marcoFuera, s: COLOR.bronce, g: 1.5 });
       o.push({ k: 'rect', x: M.marcoDentro, y: M.marcoDentro, w: PAG.ancho - 2 * M.marcoDentro, h: PAG.alto - 2 * M.marcoDentro, s: COLOR.bronce, g: 0.4 });
+      /* v2.3: Navidad a los lados (encima del marco y nunca encima de la tabla ni de los textos) */
+      if (datos.navidad && NAVIDAD) { o = o.concat(NAVIDAD.ordenes(PAG.ancho)); }
       /* encabezado (solo en la primera página) */
       var yTabla = M.tablaY2;
       if (np === 0) {
@@ -248,6 +270,7 @@
       o.push({ k: 'rect', x: M.x0, y: y, w: ancho0, h: d.banda, f: COLOR.bronce });
       o.push({ k: 'txt', x: xr + col.reserva / 2, y: yb, t: TEXTOS.columnas.reserva, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' });
       o.push({ k: 'txt', x: xh + col.hab / 2, y: yb, t: TEXTOS.columnas.hab, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' });
+      if (conPers) { o.push({ k: 'txt', x: xp + col.personas / 2, y: yb, t: TEXTOS.columnas.personas, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' }); }
       o.push({ k: 'txt', x: xa + col.agencia / 2, y: yb, t: TEXTOS.columnas.agencia, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' });
       o.push({ k: 'txt', x: xt + col.titular / 2, y: yb, t: TEXTOS.columnas.titular, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' });
       if (col.casilla) { o.push({ k: 'txt', x: xc + col.casilla / 2, y: yb, t: imprimible(TEXTOS.columnas.casilla), z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' }); }
@@ -270,6 +293,11 @@
           o.push({ k: 'txt', x: xr + col.reserva / 2, y: yCod + (m.cod.length - 1) * m.lead + m.separa, t: m.pre, z: m.tamPre, b: 0, c: COLOR.gris, a: 'c' });
         }
         o.push({ k: 'txt', x: xh + col.hab / 2, y: yc + m.tamHab * 0.4, t: m.hab, z: m.tamHab, b: 1, c: COLOR.bronce, a: 'c' });
+        if (conPers) {
+          var yPer = m.perDet ? yc + m.tamPer * 0.4 - (d.pre + 1) / 2 - 0.9 : yc + m.tamPer * 0.4;
+          o.push({ k: 'txt', x: xp + col.personas / 2, y: yPer, t: m.per, z: m.tamPer, b: 1, c: COLOR.bronce, a: 'c' });
+          if (m.perDet) { o.push({ k: 'txt', x: xp + col.personas / 2, y: yPer + d.pre + 1.6, t: m.perDet, z: Math.round(m.tamPerDet * 100) / 100, b: 0, c: COLOR.gris, a: 'c' }); }
+        }
         m.ag.forEach(function (linea, j) {
           o.push({ k: 'txt', x: xa + PADDING, y: yc - (m.ag.length - 1) * d.inter / 2 + d.letra * 0.36 + j * d.inter, t: linea, z: d.letra, b: 0, c: COLOR.tinta, a: 'i' });
         });
@@ -288,15 +316,22 @@
       /* totales (solo en la última página) */
       if (np === total - 1) {
         var yt = y + M.totalSepara, tz = M.totalTam;
-        o.push({ k: 'rect', x: M.x0, y: yt, w: ancho0, h: M.totalAlto, f: COLOR.cebra, s: COLOR.bronce, g: 1 });
-        var partes = [
+        o.push({ k: 'rect', x: M.x0, y: yt, w: ancho0, h: totalAlto, f: COLOR.cebra, s: COLOR.bronce, g: 1 });
+        var partes = conPers ? [
+          { t: TEXTOS.totalHabCorto, c: COLOR.tinta }, { t: String(totalHab), c: COLOR.bronce }, { t: '     |     ', c: COLOR.tinta },
+          { t: TEXTOS.totalPers, c: COLOR.tinta }, { t: String(totalAdu + totalNin), c: COLOR.bronce }, { t: '     |     ', c: COLOR.tinta },
+          { t: TEXTOS.totalResCorto, c: COLOR.tinta }, { t: String(filas.length), c: COLOR.bronce }
+        ] : [
           { t: imprimible(TEXTOS.totalHab), c: COLOR.tinta }, { t: String(totalHab), c: COLOR.bronce },
           { t: '   |   ', c: COLOR.tinta },
           { t: imprimible(TEXTOS.totalRes), c: COLOR.tinta }, { t: String(filas.length), c: COLOR.bronce }
         ];
         var largo = 0;
         partes.forEach(function (q) { q.w = ancho(q.t, tz, true); largo += q.w; });
-        var x = (M.x0 + M.x1) / 2 - largo / 2, ybase = yt + M.totalAlto / 2 + tz * 0.36;
+        var x = (M.x0 + M.x1) / 2 - largo / 2, ybase = yt + totalAlto / 2 + tz * 0.36 - (conPers ? 7 : 0);
+        if (conPers) {
+          o.push({ k: 'txt', x: (M.x0 + M.x1) / 2, y: ybase + 15, t: imprimible(totalAdu + (totalAdu === 1 ? ' adulto' : ' adultos') + ' · ' + totalNin + (totalNin === 1 ? ' niño' : ' niños')), z: M.totalDetTam, b: 0, c: COLOR.gris, a: 'c' });
+        }
         partes.forEach(function (q) { o.push({ k: 'txt', x: x, y: ybase, t: q.t, z: tz, b: 1, c: q.c, a: 'i', fijo: 1 }); x += q.w; });
       }
       /* pie */
@@ -347,6 +382,8 @@
       } else if (o.k === 'txt') {
         s += '<text x="' + n2(o.x) + '" y="' + n2(o.y) + '" font-size="' + o.z + '"' + (o.b ? ' font-weight="700"' : '') + ' fill="' + o.c + '"' +
           (o.a === 'c' ? ' text-anchor="middle"' : o.a === 'd' ? ' text-anchor="end"' : '') + (o.fijo ? ' xml:space="preserve"' : '') + '>' + escXml(o.t) + '</text>';
+      } else if (o.k === 'trazo') {                          // v2.3: figuras del adorno de Navidad
+        s += '<path d="' + o.d + '" fill="' + (o.f || 'none') + '"' + (o.s ? ' stroke="' + o.s + '" stroke-width="' + o.g + '" stroke-linecap="round" stroke-linejoin="round"' : '') + '/>';
       } else if (o.k === 'logo') {
         s += logoSvg(o, id);
       }
@@ -433,6 +470,8 @@
         } else if (o.k === 'txt') {
           var w2 = o.a === 'i' ? 0 : ancho(o.t, o.z, !!o.b), x2 = o.a === 'c' ? o.x - w2 / 2 : o.a === 'd' ? o.x - w2 : o.x;
           c += 'BT /F' + (o.b ? 2 : 1) + ' ' + o.z + ' Tf ' + rgb(o.c) + ' rg 1 0 0 1 ' + n2(x2) + ' ' + n2(H - o.y) + ' Tm ' + cadenaPdf(o.t) + ' Tj ET\n';
+        } else if (o.k === 'trazo') {                        // v2.3: el mismo trazado, con la hoja «al derecho» (en el PDF la «y» sube)
+          c += 'q 1 0 0 -1 0 ' + H + ' cm 1 J 1 j ' + (o.f ? rgb(o.f) + ' rg ' : '') + (o.s ? rgb(o.s) + ' RG ' + o.g + ' w ' : '') + '\n' + trazoPdf(o.d) + (o.f && o.s ? 'B' : o.f ? 'f' : 'S') + ' Q\n';
         } else if (o.k === 'logo') {
           var k = o.w / LOGO.ancho;
           c += 'q ' + (Math.round(k * 100000) / 100000) + ' 0 0 ' + (Math.round(k * 100000) / 100000) + ' ' + n2(o.x) + ' ' + n2(H - o.y - LOGO.alto * k) + ' cm /Logo Do Q\n';

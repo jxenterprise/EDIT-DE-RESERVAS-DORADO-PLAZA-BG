@@ -131,11 +131,13 @@
   // v1.27: «sonido» (al imprimir) viene PRENDIDO; el tema y el sonido son de cada cuenta (con la nube se traen al entrar)
   var ajustes = Object.assign({ tema: 'auto', casilla: false, apretar: true, sonido: true }, esObjeto(leer('ajustes', {})) ? leer('ajustes', {}) : {});
   /* lo guardado se revisa antes de usarlo: un dato viejo o a medias nunca rompe la página */
+  function enteroSano(v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.floor(v) : null; }
   function filaSana(f) {
     if (!esObjeto(f) || typeof f.cod !== 'string' || !f.id) { return null; }
     return {
       id: String(f.id), cod: f.cod, hab: typeof f.hab === 'number' && isFinite(f.hab) ? f.hab : null,
       ag: typeof f.ag === 'string' ? f.ag : '', ti: typeof f.ti === 'string' ? f.ti : '',
+      adu: enteroSano(f.adu), nin: enteroSano(f.nin),       // v2.3: adultos y niños (null = no se sabe: listados de antes)
       pre: f.pre === 'sin' || f.pre === 'con' || f.pre === 'web' || f.pre === 'otro' ? f.pre : '', preTxt: typeof f.preTxt === 'string' ? f.preTxt : '',
       origen: f.origen === 'manual' ? 'manual' : 'excel', base: esObjeto(f.base) ? f.base : null, quitada: !!f.quitada,
       orden: typeof f.orden === 'number' ? f.orden : 0, nFilas: typeof f.nFilas === 'number' ? f.nFilas : 0,
@@ -247,7 +249,7 @@
     // v1.9/v1.11 (JX): al leer el Excel la pantalla de carga se toma 10 s (CARGA_EXCEL_MS) y el logo da VUELTAS_EXCEL vueltas
     // completas (se completa y vuelve a empezar) mientras el % sube parejo hasta 100; la última vuelta termina en 100.
     var total = CARGA_EXCEL_MS * (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.45 : 1);
-    var pasos = [[0.16, 'Revisando que sea el listado de la extranet…'], [0.34, 'Dejando solo reserva, habitaciones, agencia y titular…'],
+    var pasos = [[0.16, 'Revisando que sea el listado de la extranet…'], [0.34, 'Dejando solo reserva, habitaciones, personas, agencia y titular…'],
       [0.52, 'Uniendo las habitaciones de cada reserva…'], [0.7, 'Ordenando por habitaciones…'], [0.86, 'Armando la hoja…']];
     return new Promise(function (ok) {
       var dicho = 0, t = setInterval(function () {
@@ -397,6 +399,12 @@
     var t = Reglas.totales(actual.filas);
     $('#total-hab').textContent = t.habitaciones;
     $('#total-hab-texto').textContent = t.habitaciones === 1 ? 'habitación' : 'habitaciones';
+    /* v2.3 (JX: «la cantidad de personas que ingresan»): solo si el Excel las trae */
+    $('#total-pers-caja').hidden = !t.conPersonas;
+    $('#resumen-totales').classList.toggle('resumen__totales--tres', t.conPersonas > 0);
+    $('#total-pers').textContent = t.personas;
+    $('#total-pers-texto').textContent = t.personas === 1 ? 'persona' : 'personas';
+    $('#total-pers-detalle').textContent = t.adultos + (t.adultos === 1 ? ' adulto' : ' adultos') + ' · ' + t.ninos + (t.ninos === 1 ? ' niño' : ' niños');
     $('#total-res').textContent = t.reservas;
     $('#total-res-texto').textContent = t.reservas === 1 ? 'reserva' : 'reservas';
     var manual = { corr: 0, agr: 0, quit: 0 };
@@ -438,6 +446,8 @@
       linea('info', 'El Excel trae llegadas de varias fechas: ' + esc(actual.checkin.map(fechaTexto).join(', ')) + '.');
     }
     if (a.sinHab.length) { linea('ojo', plural(a.sinHab.length, 'reserva sin número', 'reservas sin número') + ' de habitaciones: <strong>' + codigos(a.sinHab) + '</strong>. Tócala en la lista para ponerlo.'); }
+    if (a.sinPers.length) { linea('ojo', plural(a.sinPers.length, 'reserva sin número', 'reservas sin número') + ' de personas: <strong>' + codigos(a.sinPers) + '</strong>. ' + (a.sinPers.length === 1 ? 'No está sumada' : 'No están sumadas') + ' en el total de personas: tócala en la lista para ponerlo.'); }
+    if (a.habDistinta.length) { linea('info', 'Revisa las personas de <strong>' + codigos(a.habDistinta) + '</strong>: el Excel trae más o menos filas que habitaciones, y las personas se suman por fila.'); }
     if (a.danadas.length) {
       var sug = [];
       a.conSugerencia.forEach(function (f) { Reglas.sugerencias(f.ag + ' ' + f.ti).forEach(function (g) { var t = g.de + ' → ' + g.a; if (sug.indexOf(t) < 0) { sug.push(t); } }); });
@@ -487,7 +497,7 @@
   }
 
   function pintarLista() {
-    var v = Reglas.visibles(actual.filas);
+    var v = Reglas.visibles(actual.filas), hayPers = Reglas.totales(actual.filas).conPersonas > 0;
     $('#lista-reservas').innerHTML = v.length ? v.map(function (f) {
       var marcas = [], marca = '';
       var revisar = Reglas.dudosa(f) || f.hab == null || f.hab < 1;
@@ -498,6 +508,7 @@
       if (!Reglas.esDP(f.cod)) { marcas.push('<span class="chip">No es DP</span>'); }
       if (Reglas.dudosa(f)) { marcas.push('<span class="chip chip--revisar">Revisar letra</span>'); }
       if (f.hab == null || f.hab < 1) { marcas.push('<span class="chip chip--revisar">Falta el nro. hab</span>'); }
+      if (hayPers && (f.adu == null || f.adu + (f.nin || 0) < 1)) { marcas.push('<span class="chip chip--revisar">Faltan las personas</span>'); revisar = true; }
       if (revisar) { marca = 'revisar'; }
       var pre = Reglas.textoPre(f);
       // el lector de pantalla oye todo («Corregir la reserva DP…, 2 habitaciones, agencia…, titular…, Nueva»); lo «solo-lector» no se ve
@@ -506,7 +517,9 @@
         '<span class="reserva__cuerpo">' +
           '<span class="reserva__cod"><span class="solo-lector">Corregir la reserva </span>' + esc(f.cod) +
             (pre ? '<span class="solo-lector">, </span><span class="reserva__pre">' + esc(pre) + '</span>' : '') + '</span>' +
-          '<span class="solo-lector">, ' + (f.hab == null ? 'sin número de habitaciones' : plural(f.hab, 'habitación', 'habitaciones')) + ', agencia: </span>' +
+          '<span class="solo-lector">, ' + (f.hab == null ? 'sin número de habitaciones' : plural(f.hab, 'habitación', 'habitaciones')) + ', </span>' +
+          (f.adu != null ? '<span class="reserva__pers"><strong>' + plural(f.adu + (f.nin || 0), 'persona', 'personas') + '</strong> · ' + esc(Reglas.textoPersonas(f.adu, f.nin)) + '</span>' : '') +
+          '<span class="solo-lector">, agencia: </span>' +
           '<span class="reserva__ag">' + (f.ag ? esc(f.ag) : '<small>Sin agencia</small>') + '</span>' +
           '<span class="solo-lector">, titular: </span>' +
           '<span class="reserva__ti">' + (f.ti ? esc(f.ti) : '<small>Sin titular</small>') + '</span>' +
@@ -537,8 +550,9 @@
       fecha: fechaHoja(actual.fecha),
       impreso: fechaTexto(diaDe(cuandoImp)) + ', ' + horaDe(cuandoImp).replace(/\u00A0/g, ' '),
       por: quien || '(tu nombre se escribe al imprimir)',
+      navidad: !!window.NavidadHoja && window.NavidadHoja.activa(hoyISO()),   // v2.3 (JX): adorno a los lados hasta el 2 de enero; se quita solo
       casilla: ajustes.casilla === true, apretar: ajustes.apretar !== false,
-      filas: v.map(function (f) { return { cod: f.cod, hab: f.hab, ag: f.ag, ti: f.ti, pre: Reglas.textoPre(f) }; })
+      filas: v.map(function (f) { return { cod: f.cod, hab: f.hab, ag: f.ag, ti: f.ti, pre: Reglas.textoPre(f), adu: f.adu, nin: f.nin, pers: Reglas.textoPersonas(f.adu, f.nin) }; })
     });
     $('#hojas').innerHTML = maqueta.paginas.map(function (p, i) { return '<div class="hoja__pagina">' + Hoja.svg(maqueta, i) + '</div>'; }).join('');
     var n = maqueta.paginas.length;
@@ -621,6 +635,7 @@
       : f.origen === 'manual' ? 'Esta reserva la agregaste a mano.'
         : 'Viene del Excel (' + plural(f.nFilas, 'fila', 'filas') + ').' + (Reglas.editada(f) ? ' Tiene cambios hechos a mano.' : '');
     $('#r-cod').value = d.cod || ''; $('#r-hab').value = d.hab == null ? '' : d.hab; $('#r-ag').value = d.ag || ''; $('#r-ti').value = d.ti || '';
+    $('#r-adu').value = d.adu == null ? '' : d.adu; $('#r-nin').value = d.adu == null ? '' : (d.nin || 0);
     var sel = $('#r-pre'), otra = sel.querySelector('option[value="otro"]');
     if (otra) { otra.remove(); }
     if (d.pre === 'otro' && d.preTxt) {
@@ -655,8 +670,14 @@
     }
     var habTxt = Reglas.limpiar($('#r-hab').value), hab = /^\d{1,3}$/.test(habTxt) ? parseInt(habTxt, 10) : 0;
     if (hab < 1) { errorEditor('Escribe cuántas habitaciones tiene (un número del 1 al 999).', $('#r-hab')); return; }
+    /* v2.3: personas (se pueden dejar vacías: la reserva sale con «—» y no suma) */
+    var aduTxt = Reglas.limpiar($('#r-adu').value), ninTxt = Reglas.limpiar($('#r-nin').value), num = /^\d{0,3}$/;
+    if (!num.test(aduTxt)) { errorEditor('En «Adultos» escribe solo un número (del 0 al 999).', $('#r-adu')); return; }
+    if (!num.test(ninTxt)) { errorEditor('En «Niños» escribe solo un número (del 0 al 999).', $('#r-nin')); return; }
+    if (!aduTxt && +ninTxt > 0) { errorEditor('Escribe también cuántos adultos son (si no hay, pon 0).', $('#r-adu')); return; }
+    var adu = aduTxt ? +aduTxt : null, nin = adu === null ? null : +ninTxt;
     var sel = $('#r-pre'), pre = sel.value, opcion = sel.options[sel.selectedIndex];
-    var datos = { cod: cod, hab: hab, ag: Reglas.limpiar($('#r-ag').value), ti: Reglas.limpiar($('#r-ti').value), pre: pre, preTxt: pre === 'otro' && opcion ? opcion.getAttribute('data-texto') || '' : '' };
+    var datos = { cod: cod, hab: hab, adu: adu, nin: nin, ag: Reglas.limpiar($('#r-ag').value), ti: Reglas.limpiar($('#r-ti').value), pre: pre, preTxt: pre === 'otro' && opcion ? opcion.getAttribute('data-texto') || '' : '' };
     var que, ok;
     if (f) {
       Reglas.CAMPOS.forEach(function (c) { f[c] = datos[c]; });
@@ -1793,7 +1814,7 @@
       : 'La casilla y «Ahorrar papel» son iguales para todos: solo el administrador los cambia.';
     // v1.23: vuelve la nota de privacidad del pie (en la v1.22 se había quitado por error: JX quería el nombre en el TÍTULO)
     $('#pie-privacidad').textContent = nube.modo === 'nube'
-      ? 'Herramienta interna de recepción. El Excel se lee en tu equipo; en la nube solo queda el listado (reserva, habitaciones, agencia y titular), lo ven solo los usuarios de recepción y se borra solo a los ' + nube.dias + ' días.'
+      ? 'Herramienta interna de recepción. El Excel se lee en tu equipo; en la nube solo queda el listado (reserva, habitaciones, personas, agencia y titular), lo ven solo los usuarios de recepción y se borra solo a los ' + nube.dias + ' días.'
       : 'Herramienta interna de recepción. El Excel se lee en tu equipo y no se sube a internet.';
     if (!activa) { return; }
     var e = TEXTO_NUBE[nube.estado] || TEXTO_NUBE['al-dia'], u = nube.usuario;

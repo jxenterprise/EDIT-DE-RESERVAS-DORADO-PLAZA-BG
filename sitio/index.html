@@ -64,12 +64,34 @@
        Depende de: .encabezado y .ajustes en css/estilos.css; «Ajustes» en app.js
        =========================================================== -->
   <header class="encabezado">
-    <img class="encabezado__logo" src="img/logo-dorado-plaza-recepcion-bocagrande.webp" width="1200" height="878"
-         alt="Dorado Plaza · Recepción · Hotel Dorado Plaza · Bocagrande" fetchpriority="high">
+    <div class="encabezado__marca">
+      <img class="encabezado__logo" src="img/logo-dorado-plaza-recepcion-bocagrande.webp" width="1200" height="878"
+           alt="Dorado Plaza · Recepción · Hotel Dorado Plaza · Bocagrande" fetchpriority="high">
+      <!-- GORRO DE NAVIDAD (v2.3, JX: «en la rueda esa del logo colócame un gorro de navidad, como si el logo lo tuviera
+           puesto en la cabeza… esa sería la única decoración de la web»). Empieza escondido: js/navidad.js lo muestra
+           hasta el 2 de enero de 2027 y después ya no sale. Es solo adorno (el lector de pantalla no lo lee).
+           Sus medidas son las del logo (1200 × 878; la rueda tiene el centro en 600, 287 y radio 267).
+           Depende de: .encabezado__marca / .encabezado__gorro y html.navidad en estilos.css -->
+      <svg class="encabezado__gorro" viewBox="0 0 1200 878" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="gorro-rojo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8434A"/><stop offset=".55" stop-color="#C4272F"/><stop offset="1" stop-color="#8E1720"/></linearGradient>
+          <linearGradient id="gorro-blanco" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6EC"/></linearGradient>
+        </defs>
+        <g transform="rotate(-13 600 287)">
+          <path d="M432 78C446-40 512-150 622-168C742-186 838-110 866 14C870 34 842 44 832 26C806-20 776-42 742-46C760-10 768 34 770 78C670 34 530 34 432 78Z" fill="url(#gorro-rojo)"/>
+          <path d="M742-46C716-64 684-70 654-62M640 20C652-20 646-52 628-84" fill="none" stroke="#8E1720" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+          <path d="M486 20C500-48 540-108 600-128" fill="none" stroke="#FF8A8A" stroke-width="12" stroke-linecap="round" opacity=".55"/>
+          <path d="M424 62C530 4 672 4 778 62C806 78 812 104 800 122C788 140 764 142 744 130C656 82 546 82 458 130C438 142 414 140 402 122C390 104 396 78 424 62Z" fill="url(#gorro-blanco)" stroke="#B9C7D0" stroke-width="5"/>
+          <path d="M452 92C470 82 488 75 506 70M566 56C590 53 614 53 636 56M694 70C712 75 730 82 746 91" fill="none" stroke="#C5D2DA" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="856" cy="44" r="45" fill="url(#gorro-blanco)" stroke="#B9C7D0" stroke-width="5"/>
+          <path d="M836 34C842 24 852 20 862 21M844 62C854 68 866 67 874 60" fill="none" stroke="#C5D2DA" stroke-width="7" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
     <!-- VERSIÓN (zona editable): se cambia en CADA versión que se publica. En la web va SOLO el número
          con «v» minúscula (pedido de JX, v1.4 y v1.6; en v1.5 fue «V»): la fecha y la hora de cada versión se anotan en CLAUDE.md («Historial») y en
          README.md («Versiones»). -->
-    <p class="encabezado__version"><span class="solo-lector">Versión </span><span class="encabezado__version-num">v2.2</span></p>
+    <p class="encabezado__version"><span class="solo-lector">Versión </span><span class="encabezado__version-num">v2.3</span></p>
     <!-- TÍTULO (zona editable; v1.23–v1.24, JX: «Editador De Reservas De La Extranet», con Mayúscula Inicial en cada palabra, tal cual).
          JX (v1.24): «lo único era cambiar el H1 o el título». El enlace a la extranet NO va aquí arriba: v1.25 → debajo de la tarjeta de «Entrar» y de los pasos de «Sube el Excel».
          La pestaña del navegador, la pantalla de carga y los datos del PDF siguen con el nombre corto «Editador de reservas DP». -->
@@ -195,8 +217,10 @@
     <section class="seccion" id="resumen" aria-labelledby="resumen-titulo" hidden>
       <h2 class="seccion__titulo" id="resumen-titulo">Resumen</h2>
       <div class="tarjeta resumen">
-        <div class="resumen__totales">
+        <!-- v2.3: «personas» (adultos + niños del Excel) solo sale si el Excel las trae -->
+        <div class="resumen__totales" id="resumen-totales">
           <p class="resumen__total"><strong id="total-hab">0</strong><span id="total-hab-texto">habitaciones</span></p>
+          <p class="resumen__total resumen__total--pers" id="total-pers-caja" hidden><strong id="total-pers">0</strong><span id="total-pers-texto">personas</span><small id="total-pers-detalle"></small></p>
           <p class="resumen__total"><strong id="total-res">0</strong><span id="total-res-texto">reservas</span></p>
         </div>
         <p class="nota resumen__origen" id="resumen-origen"></p>
@@ -332,6 +356,17 @@
         <label class="campo" for="r-hab">
           <span class="campo__etiqueta">Nro. hab</span>
           <input type="text" id="r-hab" inputmode="numeric" maxlength="3" autocomplete="off" required placeholder="Ej.: 2">
+        </label>
+      </div>
+      <!-- v2.3: personas de toda la reserva (la suma de sus habitaciones); vacío = no se sabe -->
+      <div class="fila fila--mitad">
+        <label class="campo" for="r-adu">
+          <span class="campo__etiqueta">Adultos</span>
+          <input type="text" id="r-adu" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Ej.: 2">
+        </label>
+        <label class="campo" for="r-nin">
+          <span class="campo__etiqueta">Niños</span>
+          <input type="text" id="r-nin" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Ej.: 0">
         </label>
       </div>
       <label class="campo" for="r-ag">
@@ -549,6 +584,7 @@
   <script src="js/logo-vector.js" defer></script>
   <script src="js/lector-excel.js" defer></script>
   <script src="js/listado.js" defer></script>
+  <script src="js/navidad.js" defer></script>   <!-- v2.3: adorno de Navidad de la hoja; se quita solo después del 2 de enero de 2027 -->
   <script src="js/hoja.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>

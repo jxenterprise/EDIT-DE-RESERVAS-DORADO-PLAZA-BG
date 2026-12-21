@@ -6,21 +6,22 @@ Subes el Excel de llegadas que descargas de la extranet y el editador lo limpia,
 
 🔗 **Ábrelo aquí:** <https://editador-reservas-doradoplaza-bg.pages.dev>
 
-🏷️ **Versión actual: v2.2** · 20 dic 2026, 12:56 a. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
+🏷️ **Versión actual: v2.3** · 20 dic 2026, 11:03 p. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
 
 | Antes (a mano) | Con el editador |
 |---|---|
-| Borrar 13 columnas del Excel | Usa solo **Nro reserva, Nro hab, Agencia y Titular**. Lo demás se ignora solo |
+| Borrar 13 columnas del Excel | Usa solo **Nro reserva, Nro hab, Adultos, Niños, Agencia y Titular**. Lo demás se ignora solo |
 | Una fila por **habitación**, la reserva repetida | **Una línea por reserva**, con su número mayor de habitaciones |
 | Buscar a ojo tildes dañadas (`MUÃ‘OZ`) | Las arregla solo cuando es seguro, o te las sugiere |
 | Comparar a mano la descarga de la mañana con la de la tarde | Marca las **nuevas**, las que **cambiaron** y las que **ya no están** |
-| Armar la hoja y sumar los totales | Hoja carta lista, con **total de habitaciones y de reservas** |
+| Armar la hoja y sumar los totales | Hoja carta lista, con **total de habitaciones, de personas y de reservas** |
 
 - 🔒 **Solo entra recepción:** cada recepcionista entra con **su usuario y contraseña** (los crea el administrador).
 - ☁️ **Cada listado queda guardado en la nube** (si se borra la caché o cambias de computador, no se pierde nada) y se borra solo a los **30 días**. **El historial solo lo ve el administrador**, en `/admin` (desde v2.2; recepción y la Líder ya no lo ven).
 - 🌙 **Modo noche negro de verdad** (desde v2.2), con el mismo dorado.
 - 🔒 **La sesión se cierra sola a las 2 horas sin usar** la página (desde v1.26; antes media hora). **Desde v2.0, cerrar la pestaña, el navegador o apagar el PC ya NO la cierra**: al volver entras directo si no han pasado 2 horas. En un PC compartido, toca **«Salir de este equipo»** al terminar tu turno.
-- 📄 **El Excel no sale de tu equipo:** se lee ahí mismo. A la nube solo va el listado ya armado (reserva, habitaciones, agencia y titular).
+- 📄 **El Excel no sale de tu equipo:** se lee ahí mismo. A la nube solo va el listado ya armado (reserva, habitaciones, personas, agencia y titular).
+- 🎄 **Navidad hasta el 2 de enero de 2027** (v2.3): adorno a los lados de la hoja, gorrito en el logo y Papá Noel en la pantalla de carga. Desde el 3 de enero todo vuelve solo a la normalidad.
 - 🔗 **El enlace para bajar el Excel está en la misma página** (desde v1.22): desde v1.25 va **debajo de la tarjeta de «Entrar»** y, ya adentro, **debajo de los pasos de «Sube el Excel»**: «Descarga el Excel desde aquí: **extranet.doradoplaza.com**» (se abre en otra pestaña).
 - 🛡️ **La administración va aparte** (desde v1.21): usuarios y «Quién hizo qué» están en `…/admin`, solo para el administrador.
 - 💻 Hecho primero para el **computador de recepción**; funciona también en el celular (Android e iPhone).
@@ -50,7 +51,7 @@ Subes el Excel de llegadas que descargas de la extranet y el editador lo limpia,
 1. En la **extranet** (`https://extranet.doradoplaza.com/extranet/`) descarga el listado de reservas del día, como siempre. El archivo se llama **«EXTRANET  DORADO PLAZA.xlsx»**. El enlace está también **en el editador, debajo de los pasos de «Sube el Excel»** (y en la puerta, debajo de «Entrar»; desde v1.25): «Descarga el Excel desde aquí: **extranet.doradoplaza.com**». Se abre en otra pestaña, así el editador no se cierra.
 2. Abre el editador y toca **«Escoge el Excel de la extranet»**. En el computador también puedes arrastrar el archivo encima de la página.
 3. Sale la pantalla de carga dorada mientras lee el Excel y arma la hoja: se toma **10 segundos** a propósito (desde v1.11; antes 12). El logo se dibuja completo **4 veces** mientras el % sube parejo hasta 100, y después aparece la lista.
-4. Mira el **Resumen** (total de habitaciones y de reservas) y los **avisos**. Si todo está bien, dice «Todo en orden».
+4. Mira el **Resumen** (total de habitaciones, de personas y de reservas) y los **avisos**. Si todo está bien, dice «Todo en orden».
 5. Repasa **«Revisa la lista»**: así va a salir la hoja. Si algo está mal, toca la reserva y corrígela ([punto 3](#3-revisar-y-corregir-antes-de-imprimir)).
 6. Abajo está la **hoja** tal cual sale por la impresora. Usa la barra de abajo: **Imprimir**, **Descargar PDF**, **Compartir** o **Eliminar**.
 
@@ -61,9 +62,10 @@ Subes el Excel de llegadas que descargas de la extranet y el editador lo limpia,
 | En el Excel | En la hoja |
 |---|---|
 | Cada fila es **una habitación** y la reserva se repite | **Una línea por reserva**, con su **Nro hab más alto** |
+| **Adultos** y **Niños** de cada habitación (v2.3) | Columna **PERSONAS**: el total de la reserva y, debajo, «14 adultos · 3 niños» (la suma de todas sus habitaciones) |
 | Agencia y titular de cada fila | Los de la fila del número más alto |
 | El orden de la extranet | Primero las reservas con más habitaciones; si empatan, en el orden del Excel |
-| 17 columnas (o 4, si ya lo limpiaste) | Solo **Nro reserva · Nro hab · Agencia · Titular** |
+| 17 columnas (o 4, si ya lo limpiaste) | Solo **Nro reserva · Nro hab · Personas · Agencia · Titular** |
 | El estado del preregistro pegado al código | Debajo del código, en letra pequeña |
 
 **Estado del preregistro** (lo que trae la celda «Nro reserva»):
@@ -79,14 +81,15 @@ Subes el Excel de llegadas que descargas de la extranet y el editador lo limpia,
 Además:
 - Las columnas se buscan **por su nombre**: no importa si están en otro orden, si hay columnas de más o si los títulos están en la fila 2.
 - Los códigos que no empiezan por **DP** se incluyen igual, y te avisa.
-- Si la extranet manda letras dañadas (por ejemplo `MUÃ‘OZ`), se arreglan solas cuando es seguro (`MUÑOZ`). Si hay una sola corrección posible, te la sugiere con el botón **«Corregir las sugeridas»**; si no, te avisa para que la corrijas tú.
-- Al final van los totales: **TOTAL DE HABITACIONES** y **TOTAL DE RESERVAS**.
+- Si la extranet manda letras dañadas (por ejemplo `MUÃ‘OZ`), se arreglan solas cuando es seguro (`MUÑOZ`). Si hay una sola corrección posible, te la sugiere con el botón **«Corregir las sugeridas»**; si no, te avisa para que la corrijas tú. Desde v2.3 también arregla sola la que llega como código (`CABA&Ntilde;AS` → `CABAÑAS`).
+- Al final van los totales: **HABITACIONES · PERSONAS · RESERVAS** y debajo cuántos **adultos** y **niños** (v2.3).
+- Si el Excel **no trae** Adultos y Niños (por ejemplo, uno limpiado a mano de 4 columnas, o un listado guardado antes de la v2.3), la hoja sale como antes, sin esa columna. Si a una reserva le falta el dato, sale «—», **no se suma** y te avisa.
 
 ## 3. Revisar y corregir antes de imprimir
 
 Toca cualquier reserva de la lista para abrir **Corregir reserva**:
 
-- Cambia la agencia, el titular, el número de habitaciones o el estado del preregistro y toca **Guardar**. Si el Excel traía otra forma de escribirlo, te la ofrece en **«Usar: …»**.
+- Cambia la agencia, el titular, el número de habitaciones, los adultos y niños (v2.3) o el estado del preregistro y toca **Guardar**. Si el Excel traía otra forma de escribirlo, te la ofrece en **«Usar: …»**.
 - **Volver a lo del Excel**: deshace lo que corregiste.
 - **Quitar de la hoja** (o la **basurita roja** 🗑 que está a la derecha de cada reserva, desde v1.8): pregunta **dos veces** («¿Eliminar esta reserva?» y «¿Segurísimo…?», porque viene del listado original de la extranet). La saca de la hoja: **no sale al imprimir ni en el PDF**. No se borra: queda en **«Quitadas de la hoja»**, con el botón **Devolver a la hoja**, y tienes 10 s para «Deshacer». Las reservas **agregadas a mano** se borran con una sola pregunta.
 - **+ Agregar una reserva que falte**: para una reserva que no vino en el Excel (número, habitaciones, agencia, titular y preregistro).
@@ -196,9 +199,9 @@ Al tocarlo se abre **Mi cuenta**: **Guardar ahora**, **Cambiar mi contraseña** 
 
 ## 8. Privacidad
 
-- **El Excel no sale de tu equipo**: el editador lo lee ahí mismo. A la nube (una base de datos D1 de Cloudflare, del proyecto) solo va el **listado ya armado** —reserva, habitaciones, agencia, titular y estado del preregistro—, quién hizo cada cosa y los usuarios. Las contraseñas se guardan **cifradas** (PBKDF2): ni el administrador puede verlas.
+- **El Excel no sale de tu equipo**: el editador lo lee ahí mismo. A la nube (una base de datos D1 de Cloudflare, del proyecto) solo va el **listado ya armado** —reserva, habitaciones, personas, agencia, titular y estado del preregistro—, quién hizo cada cosa y los usuarios. Las contraseñas se guardan **cifradas** (PBKDF2): ni el administrador puede verlas.
 - **Solo entran los usuarios de recepción** y **todo se borra solo a los 30 días** (listados y «Quién hizo qué»). Son nombres de huéspedes (datos personales, Ley 1581 de 2012): conviene que el hotel lo sepa y no guardar más de lo necesario.
-- La hoja solo lleva **reserva, habitaciones, agencia, titular y estado del preregistro**. Nada de documentos, teléfonos, saldos ni tarjetas: aunque vengan en el Excel, se ignoran.
+- La hoja solo lleva **reserva, habitaciones, personas (cuántos adultos y niños), agencia, titular y estado del preregistro**. Nada de documentos, teléfonos, saldos ni tarjetas: aunque vengan en el Excel, se ignoran.
 - La página les pide a los buscadores que **no la indexen, no la guarden y no muestren nada de ella**. Por eso **no hay `robots.txt`** (Google necesita leer la página para ver esa orden). Tampoco tiene descripción, vista previa para redes, `sitemap` ni nada de SEO, y no les cuenta a otros sitios de dónde vienes (`referrer: no-referrer`).
 - Cualquier persona **con el enlace** ve solo la pantalla **Entrar**: sin usuario no ve ningún listado. Después de 5 contraseñas malas seguidas, ese usuario espera 15 minutos.
 - El enlace a la extranet (v1.22; desde v1.25 debajo de «Entrar» y de «Sube el Excel») se abre **en otra pestaña** y **no le dice a la extranet de dónde vienes** (`noopener noreferrer`). Allá entras con tu usuario de la extranet, como siempre: el editador no ve ni guarda nada de eso.
@@ -258,6 +261,7 @@ EDIT-DE-RESERVAS-DORADO-PLAZA-BG/
     │   ├── lector-excel.js         ← abre el .xlsx en el equipo (sin internet)
     │   ├── listado.js              ← las reglas: una línea por reserva, preregistro, avisos, novedades
     │   ├── hoja.js                 ← dibuja la hoja y escribe el PDF (textos y medidas al inicio)
+    │   ├── navidad.js              ← (v2.3) Navidad: lados de la hoja, gorros y Papá Noel; se quita solo el 3 de enero de 2027
     │   ├── logo-vector.js          ← el logo de la hoja en vectores (generado)
     │   ├── app.js                  ← lo que se mueve en pantalla
     │   ├── tema.js                 ← pone el modo noche antes de pintar (y, v2.1, pausa el crédito del pie cuando no se ve)
@@ -341,6 +345,7 @@ En la página, debajo del logo, se ve **solo el número de la versión** con «v
 
 | Versión | Fecha y hora | Qué cambió |
 |---|---|---|
+| **v2.3** | 20 dic 2026, 11:03 p. m. | **Personas por reserva** (pedido de JX): la hoja trae la columna **PERSONAS** (total y, debajo, adultos y niños), sumada de las columnas «Adultos» y «Niños» del Excel, y la caja de abajo dice **HABITACIONES · PERSONAS · RESERVAS** con el detalle. También en el Resumen, en la lista y en «Corregir reserva». **Navidad hasta el 2 de enero de 2027, y se quita sola:** guirnalda con luces, bolas, medias, copos y arbolitos **a los lados de la hoja** (pantalla, impresora y PDF), **gorrito** en el logo y en la última «A» de PLAZA de la pantalla de carga, y **Papá Noel con su reno** corriendo de 0 a 100 %. Arreglo: las letras que la extranet manda como código (`CABA&Ntilde;AS`) salen bien (`CABAÑAS`). |
 | **v2.2** | 20 dic 2026, 12:56 a. m. | **El historial solo lo ve el administrador, en `/admin`** (JX: «ese historial solo lo pueda ver yo… ni siquiera la Líder de Recepción»): ya no sale abajo en el editador para nadie (tampoco sin la nube). En **Administración** está la sección **Historial**: por día, con «Ver el historial de» (una persona), y en cada listado **Abrir** (te lleva al editador con ese listado en pantalla para reimprimirlo o bajar el PDF) y **Borrar** (con «Deshacer»); al final «Borrar todo el historial». La Líder ya no ve ni corrige listados de otros. «Guardar y hacer otro» dice «¡Listado guardado!». **Modo noche negro de verdad** (JX: «un negro verdadero con ese mismo color dorado… negro negro fuerte»): fondo negro puro, tarjetas casi negras, líneas en dorado oscuro, sin el granito café que lo hacía ver opaco; el dorado y las letras no cambian y la hoja sigue en papel blanco. |
 | **v2.1** | 2 dic 2026, 5:51 p. m. | **Crédito del pie con enlace, maletín y brillo** (pedido de JX), en el editador y en `/admin`: «Diseño y desarrollo: **JX Enterprise** 💼». «JX Enterprise» y el maletín abren la web de JX en otra pestaña; un brillo los cruza de ida y de vuelta cada 10 segundos (4 con el mouse o el teclado) y **solo el maletín se mece**. Con «reducir movimiento» queda quieto, y se pausa cuando el pie no está en pantalla. La hoja impresa sigue sin crédito. |
 | **v2.0** | 23 nov 2026, 12:11 p. m. | JX: «quiero que sean botones mejor, así se ve solo algo escrito y ya, muy básico… no dejar ninguno así». **Todo lo que se toca es un botón** (ya no texto subrayado): «Cerrar», «Salir de este equipo» e «Ir a Administración» en **Mi cuenta** (en el editador y en `/admin`), los botones de cada usuario en `/admin`, «Volver a lo del Excel» y «Quitar de la hoja» al corregir, «Usar DD/MM/AAAA» y «Corregir las sugeridas» en los avisos, «Agregarla a mano», «Devolver a la hoja», «Borrar» y «Borrar todo el historial», y «Volver al editador». Lo que borra o saca de la cuenta va en rojo. Se acomodan en todas las pantallas (en celular angosto, uno por renglón). Solo el enlace a la extranet sigue siendo enlace (abre otra página). **La sesión ya no se cierra al cerrar la pestaña, el navegador o apagar el PC: solo a las 2 horas sin usar** (con «¿Sigues ahí?» 1 minuto antes); en un PC compartido, «Salir de este equipo» al terminar el turno. JX dejó el proyecto **en pausa en esta versión** hasta que avise algo nuevo. |

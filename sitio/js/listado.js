@@ -4,13 +4,16 @@
  *  el listado (una línea por reserva). Aquí no hay pantalla ni botones.
  *
  *  Reglas acordadas con JX (no cambiarlas sin preguntarle):
- *   · Solo se usan 4 columnas: Nro reserva, Nro hab, Agencia y Titular.
+ *   · Solo se usan 4 columnas: Nro reserva, Nro hab, Agencia y Titular
+ *     (v2.3, JX: «la cantidad de personas que ingresan en cada reserva… saca el
+ *     cálculo del Excel»: + Adultos y Niños, si el Excel los trae; no son obligatorias).
  *     Todo lo demás del Excel se descarta. Sirve igual el Excel completo
  *     de la extranet (17 columnas) o uno al que ya le borraron las demás:
  *     las columnas se buscan por su NOMBRE, no por su posición.
  *   · En el Excel cada fila es UNA habitación y la reserva se repite.
  *     Queda UNA línea por reserva, con su «Nro hab» MÁS ALTO; la agencia
  *     y el titular salen de esa misma fila. Orden: de más a menos habitaciones.
+ *     Personas (v2.3): se SUMAN los adultos y los niños de todas sus habitaciones.
  *   · Debajo del código (lo que la extranet pega al código):
  *       «… ⚠ Incompleto» o «Sin preregistro»      → «Sin preregistro»
  *       «Preregistro (…) ✔ Completo»               → «Con preregistro»
@@ -45,11 +48,27 @@
     var b = CP1252[ch];
     return b !== undefined && b <= 0xBF ? b : -1;
   }
-  /** Arregla lo que es exacto: «Ã±»→ñ, «Ã‘»→Ñ, «Â°»→°, «â€™»→’. Devuelve { texto, cambio }. */
+  /* v2.3: la extranet a veces manda la letra escrita en código de página web: «CABA&Ntilde;AS» → «CABAÑAS».
+     También es exacto (cada código es UNA letra), así que se arregla solo. */
+  var ENTIDADES = { amp: '&', quot: '"', apos: '\'', nbsp: ' ', deg: '\u00B0', ordm: '\u00BA', ordf: '\u00AA', ccedil: '\u00E7', Ccedil: '\u00C7',
+    ntilde: '\u00F1', Ntilde: '\u00D1', uuml: '\u00FC', Uuml: '\u00DC', ouml: '\u00F6', Ouml: '\u00D6', auml: '\u00E4', Auml: '\u00C4', atilde: '\u00E3', Atilde: '\u00C3',
+    aacute: '\u00E1', eacute: '\u00E9', iacute: '\u00ED', oacute: '\u00F3', uacute: '\u00FA', Aacute: '\u00C1', Eacute: '\u00C9', Iacute: '\u00CD', Oacute: '\u00D3', Uacute: '\u00DA',
+    agrave: '\u00E0', egrave: '\u00E8', igrave: '\u00EC', ograve: '\u00F2', ugrave: '\u00F9', Agrave: '\u00C0', Egrave: '\u00C8', Igrave: '\u00CC', Ograve: '\u00D2', Ugrave: '\u00D9' };
+  function quitarEntidades(s) {
+    return s.replace(/&amp;(?=#?\w{2,8};)/g, '&').replace(/&(#x[0-9a-f]{2,4}|#\d{2,5}|[a-z]{3,6});/gi, function (todo, e) {
+      if (e.charAt(0) === '#') {
+        var n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        return n >= 32 && n < 0xD800 ? String.fromCharCode(n) : todo;
+      }
+      return Object.prototype.hasOwnProperty.call(ENTIDADES, e) ? ENTIDADES[e] : todo;   // si no se conoce, se deja como vino
+    });
+  }
+  /** Arregla lo que es exacto: «Ã±»→ñ, «Ã‘»→Ñ, «Â°»→°, «â€™»→’, «&Ntilde;»→Ñ. Devuelve { texto, cambio }. */
   function repararTildes(s) {
     s = String(s == null ? '' : s);
-    if (!/[\u00C2\u00C3\u00E2]/.test(s)) { return { texto: s, cambio: false }; }
-    var r = '', cambio = false;
+    var r = '', cambio = false, sinEnt = s.indexOf('&') >= 0 ? quitarEntidades(s) : s;
+    if (sinEnt !== s) { cambio = true; s = sinEnt; }
+    if (!/[\u00C2\u00C3\u00E2]/.test(s)) { return { texto: s, cambio: cambio }; }
     for (var i = 0; i < s.length; i++) {
       var ch = s.charAt(i), b1 = continuacion(s.charAt(i + 1));
       if ((ch === '\u00C3' || ch === '\u00C2') && b1 >= 0) {            // Ã? o Â? → una letra
@@ -140,9 +159,15 @@
     agencia: ['agencia'],
     titular: ['titular']
   };
+  /* v2.3: columnas de personas. NO son obligatorias: si el Excel no las trae (por ejemplo, uno limpiado a mano
+     de 4 columnas), la hoja sale como antes, sin la columna «PERSONAS». */
+  var OPCIONALES = {
+    adu: ['adultos', 'adulto', 'nroadultos', 'numeroadultos', 'cantidadadultos'],
+    nin: ['ninos', 'nino', 'nroninos', 'numeroninos', 'cantidadninos', 'menores']
+  };
   var NOMBRE_COLUMNA = { reserva: 'Nro reserva', hab: 'Nro hab', agencia: 'Agencia', titular: 'Titular' };
 
-  /** Busca la fila de títulos. Devuelve { fila, col: {reserva, hab, agencia, titular}, checkin: [cols] } o { faltan: [...] }. */
+  /** Busca la fila de títulos. Devuelve { fila, col: {reserva, hab, agencia, titular, adu?, nin?}, checkin: [cols] } o { faltan: [...] }. */
   function ubicarColumnas(filas) {
     var mejor = { faltan: Object.keys(COLUMNAS) };
     for (var r = 0; r < filas.length && r < 40; r++) {
@@ -153,6 +178,9 @@
         if (hallada >= 0) { col[campo] = hallada; } else { faltan.push(campo); }
       });
       if (!faltan.length) {
+        Object.keys(OPCIONALES).forEach(function (campo) {
+          OPCIONALES[campo].some(function (nombre) { var i = claves.indexOf(nombre); if (i >= 0) { col[campo] = i; } return i >= 0; });
+        });
         var checkin = [];
         claves.forEach(function (c, i) { if (c === 'checkin' || c === 'fechacheckin' || c === 'llegada' || c === 'fechallegada') { checkin.push(i); } });
         return { fila: r, col: col, checkin: checkin };
@@ -219,7 +247,7 @@
    *    Devuelve { filas, filasExcel, sinCodigo, checkin, hoja } o lanza
    *    un error con .codigo ('sin-columnas' | 'sin-reservas').
    * ================================================================ */
-  var CAMPOS = ['cod', 'hab', 'ag', 'ti', 'pre', 'preTxt'];
+  var CAMPOS = ['cod', 'hab', 'ag', 'ti', 'pre', 'preTxt', 'adu', 'nin'];   // v2.3: adu / nin = adultos y niños de TODA la reserva (null = no se sabe)
   var contador = 0;
   function idNuevo() { contador += 1; return 'f' + Date.now().toString(36) + contador.toString(36); }
   function copiarBase(f) { var b = {}; CAMPOS.forEach(function (c) { b[c] = f[c]; }); return b; }
@@ -248,7 +276,8 @@
       ubic.checkin.forEach(function (c) { var f = fechaDe(fila[c]); if (f) { fechas[f] = true; } });
       var k = llave(partes.cod), g = grupos[k];
       if (!g) { g = grupos[k] = { filas: [], pos: orden.length }; orden.push(k); }
-      g.filas.push({ cod: partes.cod, hab: hab, ag: ag, ti: ti, pre: partes.pre, preTxt: partes.preTxt, reparada: agR.cambio || tiR.cambio });
+      g.filas.push({ cod: partes.cod, hab: hab, ag: ag, ti: ti, pre: partes.pre, preTxt: partes.preTxt, reparada: agR.cambio || tiR.cambio,
+        adu: ubic.col.adu === undefined ? null : numeroHab(fila[ubic.col.adu]), nin: ubic.col.nin === undefined ? null : numeroHab(fila[ubic.col.nin]) });
     }
     if (!orden.length) { var e2 = new Error('sin-reservas'); e2.codigo = 'sin-reservas'; throw e2; }
 
@@ -260,8 +289,13 @@
         if (x.ag && x.ag !== mayor.ag && varAg.indexOf(x.ag) < 0) { varAg.push(x.ag); }
         if (x.ti && x.ti !== mayor.ti && varTi.indexOf(x.ti) < 0) { varTi.push(x.ti); }
       });
+      /* v2.3: las personas de la reserva = la suma de sus habitaciones (cada fila es una). Si a una habitación le falta
+         el número de adultos, no se inventa: la reserva queda «sin personas» y se avisa. Niños vacío = 0. */
+      var adu = 0, nin = 0;
+      g.filas.forEach(function (x) { adu = adu === null || x.adu === null ? null : adu + x.adu; nin += x.nin || 0; });
+      if (adu === null) { nin = null; }
       var f = {
-        id: idNuevo(), cod: mayor.cod, hab: mayor.hab, ag: mayor.ag, ti: mayor.ti, pre: mayor.pre, preTxt: mayor.preTxt,
+        id: idNuevo(), cod: mayor.cod, hab: mayor.hab, ag: mayor.ag, ti: mayor.ti, pre: mayor.pre, preTxt: mayor.preTxt, adu: adu, nin: nin,
         origen: 'excel', quitada: false, orden: g.pos, nFilas: g.filas.length,
         varAg: varAg.slice(0, 4), varTi: varTi.slice(0, 4), reparada: !!mayor.reparada, nov: '', novDetalle: ''
       };
@@ -275,6 +309,7 @@
   function filaManual(datos, n) {
     return {
       id: idNuevo(), cod: limpiar(datos.cod), hab: datos.hab, ag: limpiar(datos.ag), ti: limpiar(datos.ti),
+      adu: datos.adu == null ? null : datos.adu, nin: datos.nin == null ? null : datos.nin,
       pre: datos.pre || '', preTxt: datos.preTxt || '', origen: 'manual', base: null, quitada: false,
       orden: 100000 + (n || 0), nFilas: 0, varAg: [], varTi: [], reparada: false, nov: '', novDetalle: ''
     };
@@ -291,9 +326,15 @@
     });
   }
   function totales(filas) {
-    var v = visibles(filas), hab = 0;
-    v.forEach(function (f) { hab += f.hab || 0; });
-    return { reservas: v.length, habitaciones: hab };
+    var v = visibles(filas), hab = 0, adu = 0, nin = 0, con = 0;
+    v.forEach(function (f) { hab += f.hab || 0; if (f.adu != null) { con += 1; adu += f.adu; nin += f.nin || 0; } });
+    // conPersonas = de cuántas reservas se sabe cuántas personas son (0 = listado viejo o Excel sin esas columnas)
+    return { reservas: v.length, habitaciones: hab, adultos: adu, ninos: nin, personas: adu + nin, conPersonas: con };
+  }
+  /** «14 adultos · 3 niños» («3 adultos» si no hay niños); '' si no se sabe. */
+  function textoPersonas(adu, nin) {
+    if (adu == null) { return ''; }
+    return adu + (adu === 1 ? ' adulto' : ' adultos') + (nin ? ' · ' + nin + (nin === 1 ? ' niño' : ' niños') : '');
   }
   /** ¿La persona le cambió algo a una línea que vino del Excel? */
   function editada(f) {
@@ -305,7 +346,8 @@
   function dudosa(f) { return pareceDanado(f.ag || '') || pareceDanado(f.ti || '') || pareceDanado(f.cod || ''); }
   /** Lo que conviene revisar antes de imprimir (se calcula sobre lo que se ve en la hoja). */
   function avisos(filas) {
-    var v = visibles(filas), a = { noDP: [], otroEstado: [], danadas: [], conSugerencia: [], sinHab: [], variantes: [], reparadas: [] };
+    var v = visibles(filas), a = { noDP: [], otroEstado: [], danadas: [], conSugerencia: [], sinHab: [], variantes: [], reparadas: [], sinPers: [], habDistinta: [] };
+    var hayPers = totales(filas).conPersonas > 0;              // v2.3: si el Excel no trae personas, no se avisa nada de esto
     v.forEach(function (f) {
       if (!esDP(f.cod)) { a.noDP.push(f); }
       if (f.pre === 'otro' && f.preTxt) { a.otroEstado.push(f); }
@@ -313,6 +355,9 @@
       if (f.hab == null || f.hab < 1) { a.sinHab.push(f); }
       if (f.origen === 'excel' && ((f.varAg && f.varAg.length) || (f.varTi && f.varTi.length))) { a.variantes.push(f); }
       if (f.reparada) { a.reparadas.push(f); }
+      if (hayPers && (f.adu == null || f.adu + (f.nin || 0) < 1)) { a.sinPers.push(f); }
+      // el Excel trae menos (o más) filas que habitaciones: la suma de personas puede no ser la de toda la reserva
+      else if (hayPers && f.origen === 'excel' && f.base && f.hab && f.nFilas !== f.hab && f.adu === f.base.adu && f.nin === f.base.nin) { a.habDistinta.push(f); }
     });
     return a;
   }
@@ -342,6 +387,7 @@
       vistas[p.id] = true;
       var pb = p.base, cambios = [];
       if (pb.hab !== f.hab) { cambios.push('antes: ' + (pb.hab == null ? 'sin número' : pb.hab + ' hab')); }
+      if (pb.adu != null && f.adu != null && (pb.adu !== f.adu || (pb.nin || 0) !== (f.nin || 0))) { cambios.push('personas antes: ' + (pb.adu + (pb.nin || 0))); }
       if (pb.ag !== f.ag) { cambios.push('agencia antes: ' + (pb.ag || '(vacía)')); }
       if (pb.ti !== f.ti) { cambios.push('titular antes: ' + (pb.ti || '(vacío)')); }
       // el preregistro solo se compara si los dos Excel lo traen (un Excel «limpiado» a mano puede no traerlo)
@@ -361,13 +407,13 @@
         if (!p.quitada) { n += 1; var m = filaManual(p, n); m.orden = 100000 + n; nuevas.push(m); nov.conservadas.agregadas += 1; }
         return;
       }
-      if (!p.quitada) { nov.yaNo.push({ cod: p.cod, hab: p.hab, ag: p.ag, ti: p.ti, pre: p.pre, preTxt: p.preTxt }); }
+      if (!p.quitada) { nov.yaNo.push({ cod: p.cod, hab: p.hab, ag: p.ag, ti: p.ti, pre: p.pre, preTxt: p.preTxt, adu: p.adu, nin: p.nin }); }
     });
     return nov;
   }
 
   var API = {
-    armar: armar, filaManual: filaManual, visibles: visibles, totales: totales, editada: editada, textoPre: textoPre,
+    armar: armar, filaManual: filaManual, visibles: visibles, totales: totales, textoPersonas: textoPersonas, editada: editada, textoPre: textoPre,
     avisos: avisos, dudosa: dudosa, fusionar: fusionar, esDP: esDP, llave: llave, limpiar: limpiar,
     repararTildes: repararTildes, sugerencias: sugerencias, aplicarSugerencias: aplicarSugerencias, pareceDanado: pareceDanado,
     partirReserva: partirReserva, clasificarEstado: clasificarEstado, TEXTO_PRE: TEXTO_PRE, ubicarColumnas: ubicarColumnas, numeroHab: numeroHab, fechaDe: fechaDe, CAMPOS: CAMPOS
