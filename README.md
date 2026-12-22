@@ -6,7 +6,7 @@ Subes el Excel de llegadas que descargas de la extranet y el editador lo limpia,
 
 🔗 **Ábrelo aquí:** <https://editador-reservas-doradoplaza-bg.pages.dev>
 
-🏷️ **Versión actual: v2.5** · 20 dic 2026, 11:19 p. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
+🏷️ **Versión actual: v2.6** · 22 dic 2026, 1:55 a. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
 
 | Antes (a mano) | Con el editador |
 |---|---|
@@ -65,7 +65,7 @@ Subes el Excel de llegadas que descargas de la extranet y el editador lo limpia,
 | **Adultos** y **Niños** de cada habitación (v2.3) | Columna **PERSONAS**: el total de la reserva y, debajo, «14 adultos · 3 niños» (la suma de todas sus habitaciones) |
 | Agencia y titular de cada fila | Los de la fila del número más alto |
 | El orden de la extranet | Primero las reservas con más habitaciones; si empatan, en el orden del Excel |
-| 17 columnas (o 4, si ya lo limpiaste) | Solo **Nro reserva · Nro hab · Personas · Agencia · Titular** |
+| 17 columnas (o 4, si ya lo limpiaste) | Solo **DP. Reserva · Personas · Nro hab · Agencia · Titular** (en ese orden desde v2.6) |
 | El estado del preregistro pegado al código | Debajo del código, en letra pequeña |
 
 **Estado del preregistro** (lo que trae la celda «Nro reserva»):
@@ -345,6 +345,7 @@ En la página, debajo del logo, se ve **solo el número de la versión** con «v
 
 | Versión | Fecha y hora | Qué cambió |
 |---|---|---|
+| **v2.6** | 22 dic 2026, 1:55 a. m. | **Tabla de la hoja más clara** (JX: «número de habitación muy pegado al de personas… confunde»; escogió la muestra con rayitas): el orden ahora es **DP. RESERVA → PERSONAS → NRO. HAB → AGENCIA → TITULAR**, con **rayitas finas** entre esas primeras columnas y el título **«NRO. HAB» en dos renglones** para que no quede pegado a «PERSONAS». El primer título dice **«DP. RESERVA»** (antes «NRO. RESERVA»). Si el Excel no trae personas, la tabla sale como antes (con «DP. RESERVA»). |
 | **v2.5** | 20 dic 2026, 11:19 p. m. | **Adorno de Navidad de la hoja más delgado y con más cosas** (JX: «está muy ancho… que no interrumpa la visualización de la hoja» y «agrégale más bolas o más cosas de Navidad»): bastones, regalos, campana, estrella, muñequito de jengibre, acebo y casi el doble de bolas, sin tocar la tabla. **Gorrito en la última «S» de «LISTADO DE RESERVAS»**, del ancho de la letra. Se quita solo después del 2 de enero de 2027. |
 | **v2.4** | 20 dic 2026, 11:08 p. m. | JX: «agregarle igualmente el gorro al logo también ahí en el PDF». El **logo de la hoja** lleva el mismo gorro de Navidad (pantalla, impresora y PDF), con el logo del mismo tamaño. También se quita solo después del 2 de enero de 2027. |
 | **v2.3** | 20 dic 2026, 11:03 p. m. | **Personas por reserva** (pedido de JX): la hoja trae la columna **PERSONAS** (total y, debajo, adultos y niños), sumada de las columnas «Adultos» y «Niños» del Excel, y la caja de abajo dice **HABITACIONES · PERSONAS · RESERVAS** con el detalle. También en el Resumen, en la lista y en «Corregir reserva». **Navidad hasta el 2 de enero de 2027, y se quita sola:** guirnalda con luces, bolas, medias, copos y arbolitos **a los lados de la hoja** (pantalla, impresora y PDF), **gorrito** en el logo y en la última «A» de PLAZA de la pantalla de carga, y **Papá Noel con su reno** corriendo de 0 a 100 %. Arreglo: las letras que la extranet manda como código (`CABA&Ntilde;AS`) salen bien (`CABAÑAS`). |

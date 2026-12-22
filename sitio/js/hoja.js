@@ -35,7 +35,8 @@
     fecha: 'Reservas del: ',   // v1.10 (JX): la fecha de las reservas (la del Excel), no la de hoy
     impreso: 'Impreso el ',    // v1.10: «Impreso el 21/11/2026, 3:45 p. m.» (momento exacto de imprimir / PDF / compartir)
     por: 'por ',               // v1.10: «por Jx Martínez» (el usuario que entró, o el nombre de la ventanita «¿Quién imprime?»)
-    columnas: { reserva: 'NRO. RESERVA', hab: 'NRO. HAB', personas: 'PERSONAS', agencia: 'AGENCIA', titular: 'TITULAR', casilla: 'LLEGÓ' },
+    columnas: { reserva: 'DP. RESERVA', hab: 'NRO. HAB', habDos: ['NRO.', 'HAB'], personas: 'PERSONAS',   // v2.6 (JX): «DP. RESERVA» (antes «NRO. RESERVA»); con PERSONAS, «NRO. HAB» en dos renglones
+      agencia: 'AGENCIA', titular: 'TITULAR', casilla: 'LLEGÓ' },
     totalHab: 'TOTAL DE HABITACIONES: ',
     totalRes: 'TOTAL DE RESERVAS: ',
     // v2.3 (JX): cuando se saben las personas, la caja dice «HABITACIONES: 12 | PERSONAS: 32 | RESERVAS: 7» y debajo «28 adultos · 4 niños»
@@ -53,6 +54,7 @@
     gris: '#7A6E5E',        // «Sin preregistro» y pie de página
     cebra: '#F6EFE2',       // fondo de las filas pares y de la caja de totales
     linea: '#E3D5BA',       // rayitas entre filas
+    raya: '#D9C6A0',        // v2.6: rayitas finas entre RESERVA, PERSONAS, NRO. HAB y AGENCIA (solo con PERSONAS)
     bandaTexto: '#FFFFFF'
   };
   var M = {
@@ -84,9 +86,10 @@
      Agencias y titulares muy largos bajan a un segundo renglón (nunca se cortan). */
   var COLUMNAS_SIN_CASILLA = { reserva: 144, hab: 64.8, agencia: 151.2, titular: 151.2, casilla: 0 };
   var COLUMNAS_CON_CASILLA = { reserva: 120, hab: 58, agencia: 143.6, titular: 149.6, casilla: 40 };
-  /* v2.3: con la columna «PERSONAS» (también suman 511.2) */
-  var COLUMNAS_PERS_SIN_CASILLA = { reserva: 104, hab: 56, personas: 74, agencia: 136, titular: 141.2, casilla: 0 };
-  var COLUMNAS_PERS_CON_CASILLA = { reserva: 90, hab: 52, personas: 67, agencia: 129, titular: 135.2, casilla: 38 };
+  /* v2.3: con la columna «PERSONAS» (también suman 511.2). v2.6 (JX): el orden es RESERVA → PERSONAS → NRO. HAB
+     («estaban muy pegados… confunde»), con rayitas finas entre esas columnas y «NRO. HAB» en dos renglones. */
+  var COLUMNAS_PERS_SIN_CASILLA = { reserva: 104, personas: 72, hab: 52, agencia: 138, titular: 145.2, casilla: 0 };
+  var COLUMNAS_PERS_CON_CASILLA = { reserva: 90, personas: 66, hab: 48, agencia: 131, titular: 138.2, casilla: 38 };
   var LOGO_RUEDA = { cx: 499, cy: 238.8, ancho: 460.5 };   // la rueda del logo, en las medidas de logo-vector.js
   var PADDING = 7;                              // espacio entre el borde de la celda y el texto
 
@@ -246,7 +249,7 @@
     var ancho0 = M.x1 - M.x0;
 
     // posiciones de las columnas
-    var xr = M.x0, xh = xr + col.reserva, xp = xh + col.hab, xa = xp + (col.personas || 0), xt = xa + col.agencia, xc = xt + col.titular;
+    var xr = M.x0, xp = xr + col.reserva, xh = conPers ? xp + col.personas : xr + col.reserva, xa = xh + col.hab, xt = xa + col.agencia, xc = xt + col.titular;
     var antes = 0;
     var paginas = mejor.reparto.map(function (grupo, np) {
       var o = [];
@@ -280,7 +283,9 @@
       var y = yTabla, yb = y + d.banda / 2 + d.bandaTam * 0.36;
       o.push({ k: 'rect', x: M.x0, y: y, w: ancho0, h: d.banda, f: COLOR.bronce });
       o.push({ k: 'txt', x: xr + col.reserva / 2, y: yb, t: TEXTOS.columnas.reserva, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' });
-      o.push({ k: 'txt', x: xh + col.hab / 2, y: yb, t: TEXTOS.columnas.hab, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' });
+      if (conPers) {                                         // v2.6: en dos renglones, así no queda pegado a «PERSONAS»
+        TEXTOS.columnas.habDos.forEach(function (r, j) { o.push({ k: 'txt', x: xh + col.hab / 2, y: yb - d.bandaTam * 0.55 + j * d.bandaTam * 1.1, t: r, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' }); });
+      } else { o.push({ k: 'txt', x: xh + col.hab / 2, y: yb, t: TEXTOS.columnas.hab, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' }); }
       if (conPers) { o.push({ k: 'txt', x: xp + col.personas / 2, y: yb, t: TEXTOS.columnas.personas, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' }); }
       o.push({ k: 'txt', x: xa + col.agencia / 2, y: yb, t: TEXTOS.columnas.agencia, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' });
       o.push({ k: 'txt', x: xt + col.titular / 2, y: yb, t: TEXTOS.columnas.titular, z: d.bandaTam, b: 1, c: COLOR.bandaTexto, a: 'c' });
@@ -317,6 +322,9 @@
         });
         if (col.casilla) {
           o.push({ k: 'rect', x: xc + (col.casilla - d.casilla) / 2, y: yc - d.casilla / 2, w: d.casilla, h: d.casilla, r: 2, f: COLOR.papel, s: COLOR.bronce, g: 0.8 });
+        }
+        if (conPers) {                                       // v2.6: rayitas finas entre RESERVA | PERSONAS | NRO. HAB | AGENCIA
+          [xp, xh, xa].forEach(function (xx) { o.push({ k: 'linea', x1: xx, y1: y + 4, x2: xx, y2: y + m.alto - 4, s: COLOR.raya, g: 0.6 }); });
         }
         y += m.alto;
       });
