@@ -6,7 +6,7 @@ Subes el Excel de llegadas que descargas de la extranet y el editador lo limpia,
 
 🔗 **Ábrelo aquí:** <https://editador-reservas-doradoplaza-bg.pages.dev>
 
-🏷️ **Versión actual: v2.6** · 22 dic 2026, 1:55 a. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
+🏷️ **Versión actual: v2.7** · 22 dic 2026, 2:00 a. m. (hora de Colombia) · [ver todas las versiones](#12-versiones)
 
 | Antes (a mano) | Con el editador |
 |---|---|
@@ -345,6 +345,7 @@ En la página, debajo del logo, se ve **solo el número de la versión** con «v
 
 | Versión | Fecha y hora | Qué cambió |
 |---|---|---|
+| **v2.7** | 22 dic 2026, 2:00 a. m. | **Rayitas entre todas las columnas** de la tabla de la hoja (JX: «agrega rayita a estas partes también… para que todo esté ordenado»): también entre Agencia y Titular, y entre Titular y Llegó. Mismas rayitas finas; nada cambia de tamaño. |
 | **v2.6** | 22 dic 2026, 1:55 a. m. | **Tabla de la hoja más clara** (JX: «número de habitación muy pegado al de personas… confunde»; escogió la muestra con rayitas): el orden ahora es **DP. RESERVA → PERSONAS → NRO. HAB → AGENCIA → TITULAR**, con **rayitas finas** entre esas primeras columnas y el título **«NRO. HAB» en dos renglones** para que no quede pegado a «PERSONAS». El primer título dice **«DP. RESERVA»** (antes «NRO. RESERVA»). Si el Excel no trae personas, la tabla sale como antes (con «DP. RESERVA»). |
 | **v2.5** | 20 dic 2026, 11:19 p. m. | **Adorno de Navidad de la hoja más delgado y con más cosas** (JX: «está muy ancho… que no interrumpa la visualización de la hoja» y «agrégale más bolas o más cosas de Navidad»): bastones, regalos, campana, estrella, muñequito de jengibre, acebo y casi el doble de bolas, sin tocar la tabla. **Gorrito en la última «S» de «LISTADO DE RESERVAS»**, del ancho de la letra. Se quita solo después del 2 de enero de 2027. |
 | **v2.4** | 20 dic 2026, 11:08 p. m. | JX: «agregarle igualmente el gorro al logo también ahí en el PDF». El **logo de la hoja** lleva el mismo gorro de Navidad (pantalla, impresora y PDF), con el logo del mismo tamaño. También se quita solo después del 2 de enero de 2027. |

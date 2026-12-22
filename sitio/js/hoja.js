@@ -54,7 +54,7 @@
     gris: '#7A6E5E',        // «Sin preregistro» y pie de página
     cebra: '#F6EFE2',       // fondo de las filas pares y de la caja de totales
     linea: '#E3D5BA',       // rayitas entre filas
-    raya: '#D9C6A0',        // v2.6: rayitas finas entre RESERVA, PERSONAS, NRO. HAB y AGENCIA (solo con PERSONAS)
+    raya: '#D9C6A0',        // v2.6: rayitas finas entre las columnas (v2.7: entre todas; solo con PERSONAS)
     bandaTexto: '#FFFFFF'
   };
   var M = {
@@ -323,8 +323,8 @@
         if (col.casilla) {
           o.push({ k: 'rect', x: xc + (col.casilla - d.casilla) / 2, y: yc - d.casilla / 2, w: d.casilla, h: d.casilla, r: 2, f: COLOR.papel, s: COLOR.bronce, g: 0.8 });
         }
-        if (conPers) {                                       // v2.6: rayitas finas entre RESERVA | PERSONAS | NRO. HAB | AGENCIA
-          [xp, xh, xa].forEach(function (xx) { o.push({ k: 'linea', x1: xx, y1: y + 4, x2: xx, y2: y + m.alto - 4, s: COLOR.raya, g: 0.6 }); });
+        if (conPers) {                                       // v2.6: rayitas finas entre las columnas (v2.7, JX: «agrega rayita a estas partes también»: entre TODAS)
+          [xp, xh, xa, xt].concat(col.casilla ? [xc] : []).forEach(function (xx) { o.push({ k: 'linea', x1: xx, y1: y + 4, x2: xx, y2: y + m.alto - 4, s: COLOR.raya, g: 0.6 }); });
         }
         y += m.alto;
       });
